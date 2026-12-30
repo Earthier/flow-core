@@ -10,7 +10,8 @@ interface BookingSchedulePolicy
 {
     /**
      * Validate current tenant business hours, staff schedule, holidays, breaks,
-     * and blocked periods for the requested interval.
+     * and blocked periods for the requested interval. Implementations should
+     * include tenant-wide closures and staff-specific time-off blocks.
      *
      * Implementations must derive tenant policy from trusted tenant context.
      * Throw DomainException when the requested interval is not bookable.

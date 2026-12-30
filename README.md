@@ -68,7 +68,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Service definitions with duration, buffer, active state, and currency-safe base pricing.
 - Tenant-scoped SQLite service catalog and staff directory repositories, with active-only listing.
 - Persisted tenant business hours and staff weekly schedules with IANA timezone round-tripping.
-- A SQLite booking schedule policy that enforces business hours and active staff working windows.
+- A SQLite booking schedule policy that enforces business hours, active staff working windows, tenant-wide closures, and staff-specific time-off blocks.
 - Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
 - Booking lifecycle and explicit allowed status transitions.
 - Weekly working schedules using ISO weekdays and explicit IANA timezones.
@@ -132,11 +132,11 @@ See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
 ## Design boundaries
 
-This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, visit, invoice, payment, refund, audit, idempotency, service-catalog, staff-directory, business-hours, and staff-schedule adapters are included as a reference. Holiday exceptions, breaks, one-off time off, and resource allocation remain host responsibilities.
+This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, visit, invoice, payment, refund, audit, idempotency, service-catalog, staff-directory, business-hours, staff-schedule, and one-off schedule-block adapters are included as a reference. Recurring holiday rules, breaks, and resource allocation remain host responsibilities.
 
 The booking request and appointment objects validate domain state; they do not reserve a slot. A production application must perform availability checks and reservation writes atomically in its persistence layer to prevent double booking. Appointment and register-session aggregates carry optimistic versions; the host must use the version returned by each successful save and reload before retrying stale writes.
 
-Weekly schedule windows are local wall-clock times in the configured IANA timezone. Nonexistent local times during daylight-saving transitions are rejected; the host should define and test its policy for repeated local times. Overnight shifts must be split across weekdays. The SQLite reference repositories persist tenant business hours and staff weekly schedules. The host application remains responsible for holiday exceptions, breaks, one-off staff overrides, and policy for repeated local times during daylight-saving transitions.
+Weekly schedule windows are local wall-clock times in the configured IANA timezone. Nonexistent local times during daylight-saving transitions are rejected; the host should define and test its policy for repeated local times. Overnight shifts must be split across weekdays. The SQLite reference repositories persist tenant business hours, staff weekly schedules, tenant-wide closure blocks, and staff-specific time-off blocks. Recurring holiday rules, breaks, and policy for repeated local times during daylight-saving transitions remain host responsibilities.
 
 Availability treats `bufferSeconds` as additional occupied time after the service duration. Businesses that require a pre-service buffer should include that rule in their host-side scheduling policy.
 
@@ -160,7 +160,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 ## Important limitations
 
 - No general business HTTP API, user interface, installer, or complete application. A small framework-neutral authentication HTTP controller is included. Ordered SQLite migrations and a PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
-- No customer PII model, holiday calendar, break/time-off manager, or general business HTTP API. A tenant-scoped staff directory and persisted recurring schedules are included.
+- No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
 - Tenant membership records and tenant-context resolution are included, but they are not a complete multi-tenant security boundary. Hosts must derive the requested tenant from trusted routing or server-side selection and enforce the returned context on every operation.
