@@ -66,7 +66,7 @@ final class VisitInvoiceServiceTest extends TestCase
             new Money(2500, 'EGP'),
             BookingStatus::CheckedIn
         );
-        $visit = Visit::fromAppointment('visit-a', $appointment, new DateTimeImmutable('2026-12-30T09:01:00Z'));
+        (new SqliteBookingRepository($this->database))->saveForTenant('tenant-a', $appointment);\n        $visit = Visit::fromAppointment('visit-a', $appointment, new DateTimeImmutable('2026-12-30T09:01:00Z'));
         $visit = $visit->transitionTo(VisitStatus::InService, new DateTimeImmutable('2026-12-30T09:02:00Z'));
         $visit = $visit->transitionTo(VisitStatus::ServiceCompleted, new DateTimeImmutable('2026-12-30T09:30:00Z'));
         $visit = $visit->transitionTo(VisitStatus::AwaitingPayment, new DateTimeImmutable('2026-12-30T09:31:00Z'));
