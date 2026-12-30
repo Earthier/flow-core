@@ -1,5 +1,5 @@
 -- Flow Core SQLite reference schema.
--- Store all timestamps as UTC Unix seconds. Currency values are integer minor units.
+-- Store all timestamps as UTC Unix microseconds to preserve appointment precision. Currency values are integer minor units.
 -- Apply with foreign_keys enabled. This schema is a starting adapter contract,
 -- not a complete application or a substitute for tenant-aware authorization.
 
