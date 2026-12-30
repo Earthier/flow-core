@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BridgeWork\FlowCore\Application;
 
 use BridgeWork\FlowCore\Audit\AuditEvent;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
 use BridgeWork\FlowCore\Booking\ScheduleBlock;
 use BridgeWork\FlowCore\Booking\WeeklySchedule;
@@ -176,7 +177,7 @@ final readonly class BusinessConfigurationService
     private function authorize(TenantContext $context, string $capability): void
     {
         if (!$this->policy->allows($context->role, $capability)) {
-            throw new DomainException('Actor is not authorized to manage this business configuration.');
+            throw new AuthorizationException('Actor is not authorized to manage this business configuration.');
         }
     }
 

@@ -17,6 +17,9 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added BusinessConfigurationService with role-capability checks, transaction-wrapped repository writes, and audit events.
 - Added a framework-neutral business configuration HTTP controller for service/staff catalogs, business hours, staff schedules, and schedule-block management.
 - Added HTTP integration tests for tenant isolation, authorization, malformed requests, validation errors, and configuration persistence.
+- Added BookingController endpoints for booking creation, status transitions, and rescheduling, all requiring Idempotency-Key headers.
+- Added HTTP booking tests for idempotent creation, lifecycle transitions, rescheduling, authorization, missing services, and staff conflicts.
+- Added a dedicated AuthorizationException so HTTP controllers can distinguish denied capabilities from booking/configuration conflicts.
 
 - Added an atomic SQLite login rate limiter with configurable failure windows and lockout duration; it stores only a SHA-256 digest of the trusted client/email pair.
 - Added rate-limit tests for lockout, retry delay, success reset, independent client/email keys, and storage privacy.
