@@ -22,7 +22,23 @@ composer install
 composer test
 ```
 
-The package has not yet been published to Packagist or tagged as a stable release. Until then, applications can consume it through a Composer VCS repository or use the source checkout directly.
+The package has not yet been published to Packagist or tagged as a stable release. Until then, applications can consume it through a Composer VCS repository:
+
+```json
+{
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/Earthier/flow-core"
+    }
+  ],
+  "require": {
+    "bridgework/flow-core": "dev-main"
+  }
+}
+```
+
+Use a pinned commit or release tag for deployed applications rather than tracking `dev-main`.
 
 ## Included primitives
 
