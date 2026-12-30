@@ -7,7 +7,7 @@ namespace BridgeWork\FlowCore\Catalog;
 use BridgeWork\FlowCore\Shared\Money;
 use InvalidArgumentException;
 
-/** A business-defined service offering; persistence belongs to the host application. */
+/** A business-defined service offering; persistence is provided through repository ports. */
 final readonly class ServiceDefinition
 {
     public function __construct(
