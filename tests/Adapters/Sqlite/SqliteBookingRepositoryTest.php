@@ -45,11 +45,13 @@ final class SqliteBookingRepositoryTest extends TestCase
             new DateTimeImmutable('2026-12-30T09:30:00.654321+02:00')
         );
 
-        $this->bookings->saveForTenant('tenant-a', $appointment);
+        $saved = $this->bookings->saveForTenant('tenant-a', $appointment);
         $stored = $this->bookings->findForTenant('tenant-a', 'booking-a');
 
         self::assertNotNull($stored);
         self::assertSame($appointment->id, $stored->id);
+        self::assertSame(1, $saved->version);
+        self::assertSame(1, $stored->version);
         self::assertSame($appointment->scheduledTime->start->getTimestamp(), $stored->scheduledTime->start->getTimestamp());
         self::assertSame('123456', $stored->scheduledTime->start->format('u'));
         self::assertSame('654321', $stored->scheduledTime->end->format('u'));
@@ -115,6 +117,23 @@ final class SqliteBookingRepositoryTest extends TestCase
                 new DateTimeImmutable('2026-12-30T09:45:00+02:00')
             )
         );
+    }
+
+    public function testRejectsStaleAppointmentUpdate(): void
+    {
+        $initial = $this->bookings->saveForTenant('tenant-a', $this->appointment('booking-version'));
+        $stale = $this->bookings->findForTenant('tenant-a', 'booking-version');
+        self::assertNotNull($stale);
+
+        $rescheduled = $initial->reschedule(new TimeRange(
+            new DateTimeImmutable('2026-12-30T10:00:00+02:00'),
+            new DateTimeImmutable('2026-12-30T10:30:00+02:00')
+        ));
+        $saved = $this->bookings->saveForTenant('tenant-a', $rescheduled);
+        self::assertSame(2, $saved->version);
+
+        $this->expectException(\\BridgeWork\\FlowCore\\Ports\\ConcurrencyException::class);
+        $this->bookings->saveForTenant('tenant-a', $stale->transitionTo(BookingStatus::CheckedIn));
     }
 
     private function appointment(
