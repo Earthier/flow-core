@@ -11,7 +11,7 @@ Flow Core is an experimental domain library, not a complete business application
 - [x] Tenant-scoped SQLite register-session repository with append-only movement persistence and optimistic locking.
 - [x] Port-level concurrency exception contract, independent of PDO implementation.
 - [x] Register application commands for open, movement, and close, with capability checks, idempotency, and audit writes.
-- [x] Booking application commands for create, status transition, and reschedule, with capability checks, idempotency, audit writes, and optimistic version checks.
+- [x] Booking application commands for create, status transition, and reschedule, with capability checks, idempotency, audit writes, optimistic version checks, and a required host schedule-policy port.
 
 - [x] Money and idempotency value objects.
 - [x] Service definitions and recurring working schedules.
