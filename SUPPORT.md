@@ -4,10 +4,10 @@ Flow Core is experimental and currently maintained as a small open-source founda
 
 ## Questions and usage help
 
-- Read the package README and [Integration Contracts](INTEGRATION_CONTRACTS.md) first.
-- Use GitHub Discussions or Issues for general questions and reproducible bugs once the community repository is published.
-- Include PHP version, operating system, minimal reproduction steps, and expected versus actual behavior.
-- Do not include real customer, staff, appointment, payment, or business data in issues.
+- Read the package [README](README.md), [Integration Contracts](INTEGRATION_CONTRACTS.md), and [Runnable examples](examples/README.md) first.
+- Use [GitHub Issues](https://github.com/Earthier/flow-core/issues) for general questions, reproducible bugs, and focused improvement proposals. The repository is public and open to community participation.
+- Include your Flow Core commit or release tag, PHP version, operating system, minimal reproduction steps, and expected versus actual behavior.
+- Do not include real customer, staff, appointment, payment, credential, or business data in public issues.
 
 ## Security issues
 
