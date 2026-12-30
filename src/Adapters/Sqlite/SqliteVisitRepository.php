@@ -105,8 +105,19 @@ final class SqliteVisitRepository implements VisitRepository
                  updated_at = :updated_at
              WHERE tenant_id = :tenant_id AND id = :id AND version = :version'
         );
-        $parameters['version'] = $visit->version;
-        $update->execute($parameters);
+        $update->execute([
+            'status' => $visit->status->value,
+            'checked_in_at' => self::toMicroseconds($visit->checkedInAt),
+            'service_started_at' => self::nullableMicroseconds($visit->serviceStartedAt),
+            'service_completed_at' => self::nullableMicroseconds($visit->serviceCompletedAt),
+            'awaiting_payment_at' => self::nullableMicroseconds($visit->awaitingPaymentAt),
+            'completed_at' => self::nullableMicroseconds($visit->completedAt),
+            'voided_at' => self::nullableMicroseconds($visit->voidedAt),
+            'updated_at' => $now,
+            'tenant_id' => $tenantId,
+            'id' => $visit->id,
+            'version' => $visit->version,
+        ]);
 
         if ($update->rowCount() !== 1) {
             throw new ConcurrencyException('Visit changed during save; reload before retrying.');
