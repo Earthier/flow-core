@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Http;
+namespace BridgeWork\FlowCore\Tests\Http;
 
-use BridgeWork\\FlowCore\\Application\\DailyFinancialReportService;
-use BridgeWork\\FlowCore\\Authorization\\CapabilityPolicy;
-use BridgeWork\\FlowCore\\Http\\DailyFinancialReportController;
-use BridgeWork\\FlowCore\\Http\\HttpRequest;
-use BridgeWork\\FlowCore\\Identity\\TenantContext;
-use BridgeWork\\FlowCore\\Ports\\DailyFinancialReportRepository;
-use PHPUnit\\Framework\\TestCase;
+use BridgeWork\FlowCore\Application\DailyFinancialReportService;
+use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
+use BridgeWork\FlowCore\Http\DailyFinancialReportController;
+use BridgeWork\FlowCore\Http\HttpRequest;
+use BridgeWork\FlowCore\Identity\TenantContext;
+use BridgeWork\FlowCore\Ports\DailyFinancialReportRepository;
+use PHPUnit\Framework\TestCase;
 
 final class DailyFinancialReportControllerTest extends TestCase
 {
