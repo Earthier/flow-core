@@ -104,7 +104,7 @@ CREATE TABLE register_movements (
     session_id TEXT NOT NULL,
     reference TEXT NOT NULL,
     movement_type TEXT NOT NULL CHECK (movement_type IN ('cash_sale', 'cash_refund', 'cash_expense', 'paid_in', 'paid_out', 'adjustment')),
-    amount_minor INTEGER NOT NULL CHECK (movement_type = 'adjustment' OR amount_minor > 0),
+    amount_minor INTEGER NOT NULL CHECK ((movement_type = 'adjustment' AND amount_minor <> 0) OR (movement_type <> 'adjustment' AND amount_minor > 0)),
     currency TEXT NOT NULL CHECK (length(currency) = 3),
     occurred_at INTEGER NOT NULL,
     actor_id TEXT NOT NULL,
