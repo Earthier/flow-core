@@ -116,6 +116,23 @@ final class PaymentServiceTest extends TestCase
             'register-session-a'
         );
 
+        $retry = $this->service->capture(
+            'tenant-a',
+            'cashier-a',
+            'cashier',
+            'payment-a',
+            'visit-a',
+            'payment-ref-a',
+            new Money(10000, 'EGP'),
+            new Money(12000, 'EGP'),
+            PaymentMethod::Cash,
+            new DateTimeImmutable('2026-12-30T09:40:00Z'),
+            IdempotencyKey::fromString('payment:capture:a'),
+            'register-session-a'
+        );
+
+        self::assertSame($payment->id, $retry->id);
+        self::assertSame(1, count($this->payments->findForVisit('tenant-a', 'visit-a')));
         self::assertSame(10000, $payment->amount->minor);
         self::assertSame(12000, $payment->tenderedMinor);
         self::assertSame(2000, $payment->changeMinor);
@@ -168,6 +185,42 @@ final class PaymentServiceTest extends TestCase
             'tenant-a', 'manager-a', 'manager', 'refund-b', 'payment-a',
             new Money(4000, 'EGP'), 'Excess refund',
             new DateTimeImmutable('2026-12-30T10:05:00Z'), IdempotencyKey::fromString('payment:refund:excess')
+        );
+    }
+
+    public function testDatabaseRejectsCumulativeRefundsAboveCapturedPayment(): void
+    {
+        $payment = $this->service->capture(
+            'tenant-a', 'cashier-a', 'cashier', 'payment-db-refund', 'visit-a', 'payment-db-refund-ref',
+            new Money(10000, 'EGP'), new Money(10000, 'EGP'), PaymentMethod::Card,
+            new DateTimeImmutable('2026-12-30T09:40:00Z'), IdempotencyKey::fromString('payment:capture:db-refund')
+        );
+        $refunds = new \\BridgeWork\\FlowCore\\Adapters\\Sqlite\\SqliteRefundRepository($this->database);
+        $refunds->saveForTenant(
+            'tenant-a',
+            $payment->id,
+            new \\BridgeWork\\FlowCore\\Cashier\\Refund(
+                'refund-db-a',
+                $payment->reference,
+                new Money(7000, 'EGP'),
+                new DateTimeImmutable('2026-12-30T10:00:00Z'),
+                'First partial refund'
+            ),
+            'manager-a'
+        );
+
+        $this->expectException(\\PDOException::class);
+        $refunds->saveForTenant(
+            'tenant-a',
+            $payment->id,
+            new \\BridgeWork\\FlowCore\\Cashier\\Refund(
+                'refund-db-b',
+                $payment->reference,
+                new Money(4000, 'EGP'),
+                new DateTimeImmutable('2026-12-30T10:05:00Z'),
+                'Excess refund'
+            ),
+            'manager-a'
         );
     }
 
