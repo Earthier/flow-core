@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BridgeWork\FlowCore\Application;
 
 use BridgeWork\FlowCore\Audit\AuditEvent;
+use BridgeWork\FlowCore\Booking\BookingStatus;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
 use BridgeWork\FlowCore\Ports\AuditWriter;
 use BridgeWork\FlowCore\Ports\BookingRepository;
@@ -129,8 +130,8 @@ final readonly class VisitService
         VisitStatus $nextStatus,
     ): void {
         $bookingStatus = match ($nextStatus) {
-            VisitStatus::InService => \\BridgeWork\\FlowCore\\Booking\\BookingStatus::InService,
-            VisitStatus::ServiceCompleted => \\BridgeWork\\FlowCore\\Booking\\BookingStatus::Completed,
+            VisitStatus::InService => BookingStatus::InService,
+            VisitStatus::ServiceCompleted => BookingStatus::Completed,
             default => null,
         };
         if ($bookingStatus === null) {
