@@ -4,13 +4,14 @@ This directory contains an initial SQLite schema for community adapters.
 
 ## Scope
 
-- Tenant-scoped appointment, visit, register-session, movement, idempotency, and audit tables.
+- Tenant-scoped appointment, visit, captured-payment, refund, register-session, movement, idempotency, and audit tables.
 - Tenant-scoped SQLite repositories for bookings, visits, and register sessions, with microsecond-precision timestamp handling and optimistic version checks.
 - Database-level prevention of overlapping active appointments for an assigned staff member.
 - One open register session per tenant/register.
 - Unique movement references per tenant/session.
 - Movement inserts require an open register session and matching currency; movement rows are immutable.
 - Append-only audit rows through SQLite triggers.
+- Append-only captured payments and refunds, with a database trigger preventing cumulative refunds above the captured payment amount.
 - UTC Unix-microsecond timestamps and integer currency minor units.
 
 The migration is intentionally database-specific. The included CLI command applies it once and records the migration version. This remains a reference adapter, not a complete production persistence layer.
