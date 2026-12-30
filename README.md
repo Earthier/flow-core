@@ -69,6 +69,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Tenant-scoped SQLite service catalog and staff directory repositories, with active-only listing.
 - Persisted tenant business hours and staff weekly schedules with IANA timezone round-tripping.
 - A SQLite booking schedule policy that enforces business hours, active staff working windows, tenant-wide closures, and staff-specific time-off blocks.
+- A framework-neutral business configuration HTTP controller for service and staff catalogs, business hours, staff schedules, and one-off schedule blocks.
 - Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
 - Booking lifecycle and explicit allowed status transitions.
 - Weekly working schedules using ISO weekdays and explicit IANA timezones.
@@ -126,9 +127,23 @@ Runnable examples are available in [`examples/`](examples/README.md) for appoint
 
 ## Application integration ports
 
-The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with ordered SQLite migrations for tenant-scoped appointments, visits, finalized invoices, payments/refunds, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository now uses optimistic version checks; the idempotency store and audit writer provide tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The SQLite cash-register session repository is implemented with tenant-scoped reads, append-only movements, signed adjustment support, and optimistic version checks. `RegisterSessionService` coordinates authorized open, movement, and close commands with idempotency and audit writes. `BookingService` coordinates authorized booking creation, status changes, and rescheduling, using optimistic versions and the database overlap constraint. New booking creation resolves the service from the current tenant catalog and rejects missing or inactive services, stale durations, and quote-currency changes. `VisitService` coordinates visit opening from checked-in appointments and visit lifecycle transitions.
+The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with ordered SQLite migrations for tenant-scoped appointments, visits, finalized invoices, payments/refunds, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository now uses optimistic version checks; the idempotency store and audit writer provide tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The SQLite cash-register session repository is implemented with tenant-scoped reads, append-only movements, signed adjustment support, and optimistic version checks. `RegisterSessionService` coordinates authorized open, movement, and close commands with idempotency and audit writes. `BookingService` coordinates authorized booking creation, status changes, and rescheduling, using optimistic versions and the database overlap constraint. New booking creation resolves the service from the current tenant catalog and rejects missing or inactive services, stale durations, and quote-currency changes. `BusinessConfigurationService` coordinates capability-checked tenant configuration reads and transactional writes with audit events. `VisitService` coordinates visit opening from checked-in appointments and visit lifecycle transitions.
 
 See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
+
+## Business configuration HTTP API
+
+`BusinessConfigurationController` exposes a small framework-neutral configuration API. The host must authenticate the request and pass a trusted `TenantContext`; the controller does not parse tenant or actor identity from request JSON.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET / PUT | `/api/v1/services` / `/api/v1/services/{serviceId}` | List, read, and save service definitions |
+| GET / PUT | `/api/v1/staff` / `/api/v1/staff/{staffId}` | List, read, and save staff records |
+| GET / PUT | `/api/v1/business-hours` | Read or save recurring business hours |
+| GET / PUT | `/api/v1/staff/{staffId}/schedule` | Read or save a staff weekly schedule |
+| PUT / DELETE | `/api/v1/schedule-blocks/{blockId}` | Save or remove a business closure or staff time-off block |
+
+The configured `CapabilityPolicy` must grant `service.read`, `service.manage`, `staff.read`, `staff.manage`, `schedule.read`, and `schedule.manage` as appropriate. The configuration repositories, `TransactionManager`, and `AuditWriter` must share the same transaction-capable connection. This is a configuration API, not a complete booking, visit, cashier, or reporting API.
 
 ## Design boundaries
 
@@ -150,7 +165,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
 - Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
-- PHPUnit: **141 tests, 312 assertions passed** in the latest confirmed run.
+- PHPUnit: **144 tests, 345 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
@@ -159,7 +174,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No general business HTTP API, user interface, installer, or complete application. A small framework-neutral authentication HTTP controller is included. Ordered SQLite migrations and a PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
+- No complete booking, visit, cashier, or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication and business-configuration controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
