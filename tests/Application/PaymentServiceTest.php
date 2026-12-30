@@ -23,6 +23,7 @@ use BridgeWork\FlowCore\Shared\Money;
 use BridgeWork\FlowCore\Visit\Visit;
 use BridgeWork\FlowCore\Visit\VisitStatus;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use DomainException;
 use PDO;
 use PHPUnit\Framework\TestCase;
@@ -144,7 +145,7 @@ final class PaymentServiceTest extends TestCase
 
         self::assertSame(2500, $refund->amount->minor);
         self::assertSame(12500, $this->registers->findForTenant('tenant-a', 'register-session-a')?->expectedBalance()->minor);
-        self::assertSame(2500, $this->database->query('SELECT SUM(amount_minor) FROM refunds')->fetchColumn());
+        self::assertSame(2500, (int) $this->database->query('SELECT SUM(amount_minor) FROM refunds')->fetchColumn());
     }
 
     public function testRejectsRefundAboveRemainingCapturedAmount(): void
