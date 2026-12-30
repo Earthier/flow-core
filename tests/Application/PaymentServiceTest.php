@@ -11,7 +11,6 @@ use BridgeWork\FlowCore\Adapters\Sqlite\SqliteCashRegisterSessionRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteIdempotencyStore;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqlitePaymentRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteRefundRepository;
-use BridgeWork\FlowCore\Adapters\Sqlite\SqliteRefundRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteVisitRepository;
 use BridgeWork\FlowCore\Application\PaymentService;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
