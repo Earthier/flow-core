@@ -120,7 +120,7 @@ Runnable examples are available in [`examples/`](examples/README.md) for appoint
 
 ## Application integration ports
 
-The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository now uses optimistic version checks; the idempotency store and audit writer provide tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The SQLite cash-register session repository is implemented with tenant-scoped reads, append-only movements, signed adjustment support, and optimistic version checks. `RegisterSessionService` coordinates authorized open, movement, and close commands with idempotency and audit writes. `BookingService` coordinates authorized booking creation, status changes, and rescheduling, using optimistic versions and the database overlap constraint. `VisitService` coordinates visit opening from checked-in appointments and visit lifecycle transitions.
+The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with ordered SQLite migrations for tenant-scoped appointments, visits, finalized invoices, payments/refunds, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository now uses optimistic version checks; the idempotency store and audit writer provide tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The SQLite cash-register session repository is implemented with tenant-scoped reads, append-only movements, signed adjustment support, and optimistic version checks. `RegisterSessionService` coordinates authorized open, movement, and close commands with idempotency and audit writes. `BookingService` coordinates authorized booking creation, status changes, and rescheduling, using optimistic versions and the database overlap constraint. `VisitService` coordinates visit opening from checked-in appointments and visit lifecycle transitions.
 
 See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
@@ -138,12 +138,12 @@ Amounts are integer minor units. Currency exponent rules must be applied by the 
 
 ## Persistence starter
 
-A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover transaction behavior, booking persistence, tenant scoping, database constraints, audit writing, and idempotency retries; GitHub Actions has executed the suite and exposed issues that are being corrected; check the latest workflow before treating the branch as passing.
+A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover transaction behavior, booking and visit persistence, tenant scoping, invoice/payment balance constraints, audit writing, idempotency retries, and repeat-safe migrations. Check the latest GitHub Actions run before integrating changes.
 
 ## Verification status
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
-- PHPUnit: **110 tests, 219 assertions passed** in the latest confirmed run.
+- PHPUnit: **113 tests, 223 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
@@ -152,7 +152,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No HTTP API, user interface, installer, or complete application. An initial SQLite schema and PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
+- No HTTP API, user interface, installer, or complete application. Ordered SQLite migrations and a PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
