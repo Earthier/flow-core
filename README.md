@@ -95,7 +95,7 @@ Amounts are integer minor units. Currency exponent rules must be applied by the 
 
 - PHP 8.4 syntax checks passed for the 29 domain source files in the package, using a local verification mirror of the committed source.
 - 42 focused manual runtime assertions have passed across the earlier and current verification runs, covering money arithmetic, idempotency, booking lifecycle and availability, timezone handling, staff schedules, appointment transitions, cashier settlement, register movements and closeout, refund bounds, permissions, and audit metadata.
-- The 17-file PHPUnit suite is committed but has not been executed. Composer/PHPUnit is unavailable in the local environment, and GitHub Actions jobs are failing before any job steps are reported. No passing CI result is claimed.
+- The 17-file PHPUnit suite is committed but has not been executed. Composer/PHPUnit was unavailable in the preparation environment. The public repository's workflow is committed, but GitHub has not returned a workflow run for this repository yet. No passing CI result is claimed.
 - Composer metadata parsed as valid JSON and the GitHub Actions workflow YAML parsed successfully.
 - Both included CLI examples executed successfully against the local verification mirror.
 - A package-only scan of all 67 tracked files found no client brand references, private keys, credential assignments, private-network endpoints, or deployment-specific domains. A test uses a synthetic `.test` email placeholder.
