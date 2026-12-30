@@ -4,7 +4,7 @@ Framework-independent domain primitives for appointment-based and service busine
 
 > **Status: experimental foundation.** This package is newly authored as a clean-room extraction. It is not a complete booking, POS, or cashier application, is not connected to the Flow production application, and is not production-certified.
 
-See [CHANGELOG.md](CHANGELOG.md) for the current development history. Community guidance is in [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SUPPORT.md](SUPPORT.md), and [ROADMAP.md](ROADMAP.md).
+See [CHANGELOG.md](CHANGELOG.md) for the current development history. Community members can start with the [community preview testing guide](COMMUNITY_TESTING.md). Contribution and support guidance is in [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SUPPORT.md](SUPPORT.md), and [ROADMAP.md](ROADMAP.md).
 
 ## Requirements
 
