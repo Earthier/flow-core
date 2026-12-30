@@ -147,7 +147,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
-- The earlier CLI examples passed local verification. The new migration command is syntax-checked in CI; a clean-install execution test remains outstanding.
+- The earlier CLI examples passed local verification. The migration command is exercised against a temporary SQLite database in PHPUnit and verified to be repeat-safe.
 - Passing tests do not replace production concurrency testing, an independent security review, or deployment-specific validation.
 
 ## Important limitations
