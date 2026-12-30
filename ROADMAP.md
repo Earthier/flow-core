@@ -4,6 +4,9 @@ Flow Core is an experimental domain library, not a complete business application
 
 ## Current foundation
 
+- [x] Initial SQLite reference schema with tenant-scoped tables, staff-overlap trigger, one-open-register constraint, unique movement references, and append-only audit triggers.
+- [x] PDO transaction manager with nested savepoint support and focused tests committed (execution pending CI).
+
 - [x] Money and idempotency value objects.
 - [x] Service definitions and recurring working schedules.
 - [x] Staff slot generation, booking requests, appointment aggregate and lifecycle.
@@ -15,8 +18,8 @@ Flow Core is an experimental domain library, not a complete business application
 
 ## Next engineering milestones
 
-1. **Reference persistence adapter:** choose a supported database, add schema/migrations, transaction handling, optimistic locking, and tenant-scoped repositories.
-2. **Concurrency and idempotency:** prove double-booking prevention, one-open-register enforcement, duplicate movement prevention, and safe retry behavior with integration tests.
+1. **Complete the SQLite persistence adapter:** implement tenant-scoped booking and register repositories, audit writer, and atomic idempotency store on top of the initial schema and PDO transaction manager.
+2. **Concurrency and idempotency:** prove double-booking prevention, one-open-register enforcement, duplicate movement prevention, and safe retry behavior with integration tests. Add optimistic-lock handling for mutable register sessions.
 3. **Application services:** booking commands, cancellation/rescheduling, visit operations, register open/close, payment allocation, and refund orchestration.
 4. **HTTP/API boundary:** authentication integration, tenant resolution, request validation, rate limits, and authorization middleware.
 5. **Business configuration:** locale, timezone, currency exponent, service catalog, staff schedules, holidays, and payment methods.
