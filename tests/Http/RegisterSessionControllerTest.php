@@ -143,7 +143,7 @@ final class RegisterSessionControllerTest extends TestCase
 
         $guest = new TenantContext('tenant-a', 'guest-a', 'guest');
         $denied = $this->controller->handle(
-            new HttpRequest('POST', '/api/v1/register-sessions', [], json_encode([
+            new HttpRequest('POST', '/api/v1/register-sessions', ['Idempotency-Key' => 'register:denied'], json_encode([
                 'session_id' => 'denied',
                 'register_id' => 'front-desk',
                 'opening_float_minor' => 0,
