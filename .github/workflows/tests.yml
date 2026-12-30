@@ -1,3 +1,4 @@
+# Flow Core CI: syntax validation and PHPUnit on supported PHP versions.
 name: Flow Core Tests
 
 on:
