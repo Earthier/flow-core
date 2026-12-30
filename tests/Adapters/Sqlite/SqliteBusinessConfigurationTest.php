@@ -150,7 +150,7 @@ final class SqliteBusinessConfigurationTest extends TestCase
         $this->hours->saveForTenant('tenant-a', new WeeklySchedule([3 => [['09:00', '18:00']]], 'Africa/Cairo'));
         foreach ($members as $staffId => $name) {
             $this->staff->saveForTenant('tenant-a', new StaffMember($staffId, $name));
-            $this->staffSchedules->saveForTenantStaff($this->tenantId(), $staffId, new WeeklySchedule([3 => [['09:00', '18:00']]], 'Africa/Cairo'));
+            $this->staffSchedules->saveForTenantStaff('tenant-a', $staffId, new WeeklySchedule([3 => [['09:00', '18:00']]], 'Africa/Cairo'));
         }
     }
 
