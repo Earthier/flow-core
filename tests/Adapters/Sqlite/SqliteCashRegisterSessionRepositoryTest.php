@@ -219,8 +219,14 @@ final class SqliteCashRegisterSessionRepositoryTest extends TestCase
             'sale-001'
         ));
 
-        $this->expectException(RuntimeException::class);
-        $this->sessions->saveForTenant('tenant-a', $session);
+        try {
+            $this->sessions->saveForTenant('tenant-a', $session);
+            self::fail('Expected persistence to reject movement without actor metadata.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('actor ID', $exception->getMessage());
+        }
+        self::assertSame(0, (int) $this->database->query('SELECT COUNT(*) FROM register_sessions')->fetchColumn());
+        self::assertSame(0, (int) $this->database->query('SELECT COUNT(*) FROM register_movements')->fetchColumn());
     }
 
     public function testRejectsUseOfDifferentTransactionConnection(): void
