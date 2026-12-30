@@ -19,7 +19,14 @@ The migration is intentionally database-specific. It is not automatically applie
 
 Requirements: PHP 8.2+, PDO, and the `pdo_sqlite` extension. The core domain library does not require SQLite; Composer lists this extension as an optional suggestion.
 
-Use a fresh SQLite database and apply the migration using your deployment's migration runner:
+Use the included migration command after creating the target directory:
+
+```powershell
+$env:FLOW_CORE_DB = ".\\var\\flow-core.sqlite"
+php .\\bin\\migrate.php
+```
+
+Or use your deployment's migration runner to apply `001_initial_schema.sql`.
 
 ```sh
 sqlite3 flow-core.sqlite < adapters/sqlite/migrations/001_initial_schema.sql
