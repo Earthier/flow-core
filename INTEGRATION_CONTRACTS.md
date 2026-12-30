@@ -27,7 +27,7 @@ A safe booking command should execute the following inside one database transact
 7. Persist the appointment and audit event.
 8. Persist the idempotent response before committing.
 
-A check-then-insert sequence without a transaction, lock, or exclusion constraint can double-book under concurrent requests. The `BookingRepository` interface is deliberately not a concurrency guarantee.
+A check-then-insert sequence without a transaction, lock, or exclusion constraint can double-book under concurrent requests. The `BookingRepository` interface is deliberately not a concurrency guarantee. The SQLite reference schema has a staff-overlap trigger; `BookingService` checks conflicts before saving, while the database trigger remains the final race-condition guard. Appointments use optimistic versions, and callers must use the aggregate returned by `saveForTenant`.
 
 ## Register sessions and financial records
 
@@ -42,7 +42,7 @@ A check-then-insert sequence without a transaction, lock, or exclusion constrain
 
 Flow Core does not execute refunds or move money. A payment adapter must confirm provider outcomes and reconcile asynchronous webhooks before the host marks a refund complete.
 
-`RegisterSessionService` requires trusted tenant, actor, and role values from the host. The SQLite register repository, idempotency store, and audit writer must use the same PDO connection and shared `PdoTransactionManager` so command writes, idempotency results, and audit events commit or roll back together. The service returns the currently persisted aggregate after an idempotent retry; clients should treat the returned version as authoritative.
+`BookingService` and `RegisterSessionService` require trusted tenant, actor, and role values from the host. The SQLite register repository, idempotency store, and audit writer must use the same PDO connection and shared `PdoTransactionManager` so command writes, idempotency results, and audit events commit or roll back together. The service returns the currently persisted aggregate after an idempotent retry; clients should treat the returned version as authoritative.
 
 ## Idempotency
 
