@@ -122,6 +122,91 @@ CREATE TABLE visits (
 
 CREATE INDEX visits_tenant_status ON visits (tenant_id, status, checked_in_at);
 
+CREATE TABLE captured_payments (
+    tenant_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    visit_id TEXT NOT NULL,
+    reference TEXT NOT NULL,
+    amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+    currency TEXT NOT NULL CHECK (length(currency) = 3),
+    method TEXT NOT NULL CHECK (method IN ('cash', 'card', 'bank_transfer', 'wallet', 'other')),
+    captured_at INTEGER NOT NULL,
+    actor_id TEXT NOT NULL,
+    tendered_minor INTEGER,
+    change_minor INTEGER NOT NULL DEFAULT 0 CHECK (change_minor >= 0),
+    PRIMARY KEY (tenant_id, id),
+    UNIQUE (tenant_id, reference),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id),
+    FOREIGN KEY (tenant_id, visit_id) REFERENCES visits(tenant_id, id),
+    CHECK (
+        (method = 'cash' AND tendered_minor IS NOT NULL
+            AND tendered_minor >= amount_minor
+            AND change_minor = tendered_minor - amount_minor)
+        OR
+        (method <> 'cash' AND tendered_minor IS NULL AND change_minor = 0)
+    )
+);
+
+CREATE INDEX captured_payments_visit ON captured_payments (tenant_id, visit_id, captured_at);
+
+CREATE TABLE refunds (
+    tenant_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    payment_id TEXT NOT NULL,
+    amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+    currency TEXT NOT NULL CHECK (length(currency) = 3),
+    refunded_at INTEGER NOT NULL,
+    actor_id TEXT NOT NULL,
+    reason TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+    PRIMARY KEY (tenant_id, id),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id),
+    FOREIGN KEY (tenant_id, payment_id) REFERENCES captured_payments(tenant_id, id)
+);
+
+CREATE INDEX refunds_payment ON refunds (tenant_id, payment_id, refunded_at);
+
+CREATE TRIGGER refunds_validate_insert
+BEFORE INSERT ON refunds
+WHEN NOT EXISTS (
+    SELECT 1 FROM captured_payments payment
+     WHERE payment.tenant_id = NEW.tenant_id
+       AND payment.id = NEW.payment_id
+       AND payment.currency = NEW.currency
+       AND (
+           SELECT COALESCE(SUM(refund.amount_minor), 0)
+             FROM refunds refund
+            WHERE refund.tenant_id = NEW.tenant_id
+              AND refund.payment_id = NEW.payment_id
+       ) + NEW.amount_minor <= payment.amount_minor
+)
+BEGIN
+    SELECT RAISE(ABORT, 'refund_exceeds_remaining_captured_amount_or_currency_mismatch');
+END;
+
+CREATE TRIGGER captured_payments_no_update
+BEFORE UPDATE ON captured_payments
+BEGIN
+    SELECT RAISE(ABORT, 'captured_payments_are_immutable');
+END;
+
+CREATE TRIGGER captured_payments_no_delete
+BEFORE DELETE ON captured_payments
+BEGIN
+    SELECT RAISE(ABORT, 'captured_payments_are_immutable');
+END;
+
+CREATE TRIGGER refunds_no_update
+BEFORE UPDATE ON refunds
+BEGIN
+    SELECT RAISE(ABORT, 'refunds_are_immutable');
+END;
+
+CREATE TRIGGER refunds_no_delete
+BEFORE DELETE ON refunds
+BEGIN
+    SELECT RAISE(ABORT, 'refunds_are_immutable');
+END;
+
 CREATE TABLE register_sessions (
     tenant_id TEXT NOT NULL,
     id TEXT NOT NULL,
