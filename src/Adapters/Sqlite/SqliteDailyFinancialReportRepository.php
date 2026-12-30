@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Adapters\Sqlite;
 
-use BridgeWork\\FlowCore\\Ports\\DailyFinancialReportRepository;
+use BridgeWork\FlowCore\Ports\DailyFinancialReportRepository;
 use PDO;
 
 final readonly class SqliteDailyFinancialReportRepository implements DailyFinancialReportRepository
