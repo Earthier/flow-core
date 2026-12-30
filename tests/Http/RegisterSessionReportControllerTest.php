@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Http;
+namespace BridgeWork\FlowCore\Tests\Http;
 
-use BridgeWork\\FlowCore\\Application\\RegisterSessionReportService;
-use BridgeWork\\FlowCore\\Authorization\\CapabilityPolicy;
-use BridgeWork\\FlowCore\\Http\\HttpRequest;
-use BridgeWork\\FlowCore\\Http\\RegisterSessionReportController;
-use BridgeWork\\FlowCore\\Identity\\TenantContext;
-use BridgeWork\\FlowCore\\Ports\\RegisterSessionReportRepository;
-use PHPUnit\\Framework\\TestCase;
+use BridgeWork\FlowCore\Application\RegisterSessionReportService;
+use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
+use BridgeWork\FlowCore\Http\HttpRequest;
+use BridgeWork\FlowCore\Http\RegisterSessionReportController;
+use BridgeWork\FlowCore\Identity\TenantContext;
+use BridgeWork\FlowCore\Ports\RegisterSessionReportRepository;
+use PHPUnit\Framework\TestCase;
 
 final class RegisterSessionReportControllerTest extends TestCase
 {
