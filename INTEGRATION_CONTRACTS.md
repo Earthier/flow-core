@@ -27,7 +27,7 @@ A safe booking command should execute the following inside one database transact
 7. Persist the appointment and audit event.
 8. Persist the idempotent response before committing.
 
-A check-then-insert sequence without a transaction, lock, or exclusion constraint can double-book under concurrent requests. The `BookingRepository` interface is deliberately not a concurrency guarantee. The SQLite reference schema has a staff-overlap trigger; `BookingService` checks conflicts before saving, while the database trigger remains the final race-condition guard. Appointments use optimistic versions, and callers must use the aggregate returned by `saveForTenant`.
+A check-then-insert sequence without a transaction, lock, or exclusion constraint can double-book under concurrent requests. The `BookingRepository` interface is deliberately not a concurrency guarantee. The SQLite reference schema has a staff-overlap trigger; `BookingService` checks conflicts before saving, while the database trigger remains the final race-condition guard. `BookingService` also requires a host-provided `BookingSchedulePolicy` to validate current business hours, staff schedules, holidays, breaks, and blocked periods. Appointments use optimistic versions, and callers must use the aggregate returned by `saveForTenant`.
 
 ## Register sessions and financial records
 
