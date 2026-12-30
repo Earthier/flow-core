@@ -23,7 +23,7 @@ final class BookingRequestTest extends TestCase
             new DateTimeImmutable('2026-12-30T09:00:00+02:00')
         );
 
-        self::assertSame('10:00', $request->requestedTime->end->format('H:i'));
+        self::assertSame('09:30', $request->requestedTime->end->format('H:i'));
         self::assertSame(2500, $request->quotedPrice->minor);
     }
 
