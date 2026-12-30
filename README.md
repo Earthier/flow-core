@@ -82,7 +82,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - An authorized register-session application service for open, movement, and close commands with idempotency and audit events.
 - An authorized booking application service for create, status transition, and reschedule commands with idempotency and audit events.
 - An authorized visit application service for front-desk visit opening and lifecycle transitions.
-- A payment/refund application service that records externally confirmed outcomes, enforces refund bounds, and records cash drawer effects.
+- Immutable visit invoices and a payment/refund application service that records externally confirmed outcomes, matches the persisted invoice, enforces database-level payment/refund bounds, and records cash drawer effects.
 
 
 ## Quick example
@@ -126,7 +126,7 @@ See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
 ## Design boundaries
 
-This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, visit, payment, refund, audit, and idempotency adapters are included as a reference; tenant-specific schedules and holiday rules remain host responsibilities.
+This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, visit, invoice, payment, refund, audit, and idempotency adapters are included as a reference; tenant-specific schedules and holiday rules remain host responsibilities.
 
 The booking request and appointment objects validate domain state; they do not reserve a slot. A production application must perform availability checks and reservation writes atomically in its persistence layer to prevent double booking. Appointment and register-session aggregates carry optimistic versions; the host must use the version returned by each successful save and reload before retrying stale writes.
 
@@ -155,7 +155,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 - No HTTP API, user interface, installer, or complete application. An initial SQLite schema and PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
-- No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and supply an authoritative invoice amount.
+- No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
 - No multi-tenant data isolation implementation; host integration must enforce it.
 - No production security certification.
 
