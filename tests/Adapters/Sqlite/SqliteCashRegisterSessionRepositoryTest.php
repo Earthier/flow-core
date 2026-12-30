@@ -159,6 +159,52 @@ final class SqliteCashRegisterSessionRepositoryTest extends TestCase
         $this->sessions->saveForTenant('tenant-a', $second);
     }
 
+    public function testPersistsSignedAdjustmentAndReloadsExpectedBalance(): void
+    {
+        $session = CashRegisterSession::open(
+            'session-adjustment',
+            'register-adjustment',
+            'manager-a',
+            new DateTimeImmutable('2026-12-30T08:00:00Z'),
+            new Money(10000, 'EGP')
+        );
+        $session = $session->record(CashRegisterMovement::adjustment(
+            new Money(-250, 'EGP'),
+            'adjustment-001',
+            new DateTimeImmutable('2026-12-30T09:00:00Z'),
+            'manager-a'
+        ));
+        $this->sessions->saveForTenant('tenant-a', $session);
+
+        $loaded = $this->sessions->findForTenant('tenant-a', 'session-adjustment');
+        self::assertNotNull($loaded);
+        self::assertSame(9750, $loaded->expectedBalance()->minor);
+        self::assertSame(-250, $loaded->movements[0]->amount->minor);
+    }
+
+    public function testAppendsMovementToPreviouslySavedSession(): void
+    {
+        $session = CashRegisterSession::open(
+            'session-append',
+            'register-append',
+            'manager-a',
+            new DateTimeImmutable('2026-12-30T08:00:00Z'),
+            new Money(10000, 'EGP')
+        );
+        $session = $this->sessions->saveForTenant('tenant-a', $session);
+        $session = $session->record(new CashRegisterMovement(
+            CashMovementType::CashSale,
+            new Money(1000, 'EGP'),
+            'sale-append',
+            new DateTimeImmutable('2026-12-30T09:00:00Z'),
+            'cashier-a'
+        ));
+        $saved = $this->sessions->saveForTenant('tenant-a', $session);
+
+        self::assertSame(2, $saved->version);
+        self::assertSame(11000, $this->sessions->findForTenant('tenant-a', 'session-append')?->expectedBalance()->minor);
+    }
+
     public function testRejectsMovementWithoutActorOrTimestampAndRollsBackSessionSave(): void
     {
         $session = CashRegisterSession::open(
