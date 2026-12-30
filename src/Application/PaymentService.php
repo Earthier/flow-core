@@ -95,10 +95,15 @@ final readonly class PaymentService
                 $idempotencyKey
             ): array {
                 $visit = $this->visits->findForTenant($tenantId, $visitId);
-                if ($visit === null || !in_array($visit->status, [VisitStatus::ServiceCompleted, VisitStatus::AwaitingPayment], true)) {
+                if ($visit === null || !in_array($visit->status, [VisitStatus::ServiceCompleted, VisitStatus::AwaitingPayment, VisitStatus::Completed], true)) {
                     throw new DomainException('Payments can only be recorded for a visit awaiting settlement.');
                 }
 
+                foreach ($this->payments->findForVisit($tenantId, $visitId) as $existingPayment) {
+                    if ($existingPayment->amount->currency !== $amountDue->currency) {
+                        throw new DomainException('All payments for one visit must use the invoice currency.');
+                    }
+                }
                 $capturedSoFar = $this->payments->totalCapturedForVisit($tenantId, $visitId, $amountDue->currency);
                 $remaining = $amountDue->subtract($capturedSoFar);
                 if ($remaining->isNegative() || $remaining->isZero()) {
@@ -146,7 +151,8 @@ final readonly class PaymentService
                 }
 
                 $totalAfterCapture = $this->payments->totalCapturedForVisit($tenantId, $visitId, $amountDue->currency);
-                if ($totalAfterCapture->minor >= $amountDue->minor) {
+                if ($totalAfterCapture->minor >= $amountDue->minor
+                    && $visit->status !== VisitStatus::Completed) {
                     $updatedVisit = $visit->transitionTo(VisitStatus::Completed, $capturedAt);
                     $this->visits->saveForTenant($tenantId, $updatedVisit);
                 }
@@ -229,7 +235,6 @@ final readonly class PaymentService
                     'payment_id' => $paymentId,
                     'amount_minor' => $amount->minor,
                     'currency' => $amount->currency,
-                    'reason' => $reason,
                 ]);
 
                 return ['refund_id' => $saved->id, 'payment_id' => $paymentId];
