@@ -70,4 +70,5 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added a SQLite reference adapter for paginated resource lists and separate read-capability checks.
 - Added tenant-scoped finalized invoice lookup and paginated captured-payment/refund history read endpoints.
 - Added separate invoice/payment read capabilities and SQLite financial-history projections.
+- Added tenant-scoped daily financial reporting with UTC date grouping, currency-separated captured/refund/net totals, payment-method breakdowns, a dedicated `report.read` capability, and a bounded 31-day query window.
 - Latest confirmed test suite: 177 tests and 475 assertions on PHP 8.2, 8.3, and 8.4.

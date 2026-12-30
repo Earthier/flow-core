@@ -98,6 +98,10 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Immutable visit invoices and a payment/refund application service that records externally confirmed outcomes, matches the persisted invoice, enforces database-level payment/refund bounds, and records cash drawer effects.
 
 
+## Daily financial report API
+
+The read-only `GET /api/v1/reports/daily-financials?from=...&to=...` endpoint returns daily captured totals, refunds, net collected amounts, payment counts, refund counts, and payment-method totals. Both parameters must be RFC 3339 date-times with explicit timezones. Report days are grouped in UTC, amounts remain separated by currency, and the requested range cannot exceed 31 days. The authenticated tenant context supplies the tenant; callers need the `report.read` capability. The SQLite reference adapter includes supporting indexes.
+
 ## Quick example
 
 ```php
