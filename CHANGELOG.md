@@ -12,4 +12,7 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added cashier settlement, cash drawer, immutable register sessions, cash movement, closeout variance, and refund-bound validation.
 - Added configurable capability policy, tenant-scoped persistence ports, transaction/idempotency interfaces, and audit metadata.
 - Added PHPUnit tests, PHP 8.2–8.4 CI workflow, integration contracts, and runnable examples.
+- Added an initial SQLite reference schema with tenant-scoped records, staff booking-overlap protection, one-open-register enforcement, unique movement references, and append-only audit triggers.
+- Added a PDO transaction manager with nested savepoint support and tests for commit, rollback, and nested rollback.
+- Added SQLite schema tests for tenant-scoped booking overlap, register-session uniqueness, movement references, and immutable audit events.
 - Licensed the clean-room package under MIT; the license does not extend to the legacy deployment export.
