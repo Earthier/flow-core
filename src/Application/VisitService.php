@@ -109,6 +109,7 @@ final readonly class VisitService
                 }
 
                 $updated = $visit->transitionTo($nextStatus, $occurredAt);
+                $this->synchronizeAppointmentStatus($tenantId, $visit->appointmentId, $nextStatus);
                 $saved = $this->visits->saveForTenant($tenantId, $updated);
                 $this->appendAudit($tenantId, $actorId, $idempotencyKey, 'visit.status_changed', $visitId, $occurredAt, [
                     'from_status' => $visit->status->value,
@@ -120,6 +121,31 @@ final readonly class VisitService
         );
 
         return $this->requireVisit($tenantId, $result);
+    }
+
+    private function synchronizeAppointmentStatus(
+        string $tenantId,
+        string $appointmentId,
+        VisitStatus $nextStatus,
+    ): void {
+        $bookingStatus = match ($nextStatus) {
+            VisitStatus::InService => \\BridgeWork\\FlowCore\\Booking\\BookingStatus::InService,
+            VisitStatus::ServiceCompleted => \\BridgeWork\\FlowCore\\Booking\\BookingStatus::Completed,
+            default => null,
+        };
+        if ($bookingStatus === null) {
+            return;
+        }
+
+        $appointment = $this->bookings->findForTenant($tenantId, $appointmentId);
+        if ($appointment === null) {
+            throw new DomainException('Appointment linked to the visit was not found for this tenant.');
+        }
+        if ($appointment->status === $bookingStatus) {
+            return;
+        }
+
+        $this->bookings->saveForTenant($tenantId, $appointment->transitionTo($bookingStatus));
     }
 
     private function authorize(string $tenantId, string $actorId, string $role, string $capability): void
