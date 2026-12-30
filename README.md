@@ -40,6 +40,26 @@ The package has not yet been published to Packagist or tagged as a stable releas
 
 Use a pinned commit or release tag for deployed applications rather than tracking `dev-main`.
 
+## Initialize the SQLite reference database
+
+The reference migration can be applied with the included CLI command. Set `FLOW_CORE_DB` to a persistent database file.
+
+PowerShell:
+
+```powershell
+$env:FLOW_CORE_DB = ".\\var\\flow-core.sqlite"
+php .\\bin\\migrate.php
+```
+
+Linux/macOS:
+
+```bash
+export FLOW_CORE_DB="./var/flow-core.sqlite"
+php bin/migrate.php
+```
+
+The migration runner is repeat-safe and records the applied migration. Create the database directory before running it. This initializes the persistence schema only; it does not create an administrator, configure authentication, seed business data, or launch a web application.
+
 ## Included primitives
 
 - Currency-labelled integer-minor-unit money value with overflow checks.
