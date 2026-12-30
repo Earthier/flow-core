@@ -31,7 +31,7 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 - The appointment triggers protect staff-assigned overlaps, but do not allocate unassigned bookings or other shared resources.
 - A host must still authorize every operation and derive tenant IDs from trusted server-side identity.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
-- Idempotency claim/result handling still needs an atomic adapter implementation. Do not use the table as a drop-in implementation without that logic.
+- The idempotency adapter has no automatic expiry or stale-record cleanup policy. Hosts must define retention, cleanup, and operational recovery rules. Handle SQLite busy/locked errors with a bounded retry policy.
 - Financial movement types and signed effects must be mapped explicitly by a repository; this schema does not infer accounting semantics.
 
 Treat this schema as an integration starting point, not production certification.
