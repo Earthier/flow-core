@@ -17,6 +17,8 @@ The migration is intentionally database-specific. It is not automatically applie
 
 ## Apply
 
+Requirements: PHP 8.2+, PDO, and the `pdo_sqlite` extension. The core domain library does not require SQLite; Composer lists this extension as an optional suggestion.
+
 Use a fresh SQLite database and apply the migration using your deployment's migration runner:
 
 ```sh
