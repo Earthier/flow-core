@@ -237,10 +237,11 @@ final readonly class BusinessConfigurationController
         $value = self::requiredString($payload, $key);
         try {
             return new DateTimeImmutable($value);
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             throw new InvalidArgumentException('A valid ' . $key . ' date-time is required.', 0, $error);
         }
     }
+
     /** @param array<string, mixed> $payload */
     private static function scheduleFromPayload(array $payload): WeeklySchedule
     {
