@@ -20,6 +20,8 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added BookingController endpoints for booking creation, status transitions, and rescheduling, all requiring Idempotency-Key headers.
 - Added HTTP booking tests for idempotent creation, lifecycle transitions, rescheduling, authorization, missing services, and staff conflicts.
 - Added a dedicated AuthorizationException so HTTP controllers can distinguish denied capabilities from booking/configuration conflicts.
+- Added VisitController endpoints for opening a visit from a checked-in appointment and recording visit lifecycle transitions.
+- Added visit HTTP integration tests for idempotent opening, lifecycle progression, linked appointment synchronization, authorization, and validation.
 
 - Added an atomic SQLite login rate limiter with configurable failure windows and lockout duration; it stores only a SHA-256 digest of the trusted client/email pair.
 - Added rate-limit tests for lockout, retry delay, success reset, independent client/email keys, and storage privacy.
