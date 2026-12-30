@@ -42,6 +42,9 @@ final class VisitInvoiceServiceTest extends TestCase
         $migration = file_get_contents(dirname(__DIR__, 2) . '/adapters/sqlite/migrations/001_initial_schema.sql');
         if ($migration === false) throw new RuntimeException('Could not read SQLite migration.');
         $this->database->exec($migration);
+        $invoiceMigration = file_get_contents(dirname(__DIR__, 2) . '/adapters/sqlite/migrations/002_visit_invoice_balance.sql');
+        if ($invoiceMigration === false) throw new RuntimeException('Could not read invoice migration.');
+        $this->database->exec($invoiceMigration);
         $this->database->exec("INSERT INTO tenants (id, created_at) VALUES ('tenant-a', 1), ('tenant-b', 1)");
 
         $transactions = new PdoTransactionManager($this->database);
