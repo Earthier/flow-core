@@ -99,7 +99,25 @@ CREATE TABLE visits (
     CHECK (service_completed_at IS NULL OR (service_started_at IS NOT NULL AND service_completed_at >= service_started_at)),
     CHECK (awaiting_payment_at IS NULL OR (service_completed_at IS NOT NULL AND awaiting_payment_at >= service_completed_at)),
     CHECK (completed_at IS NULL OR completed_at >= COALESCE(awaiting_payment_at, service_completed_at)),
-    CHECK (voided_at IS NULL OR voided_at >= checked_in_at)
+    CHECK (voided_at IS NULL OR voided_at >= checked_in_at),
+    CHECK (
+        (status = 'checked_in' AND service_started_at IS NULL AND service_completed_at IS NULL
+            AND awaiting_payment_at IS NULL AND completed_at IS NULL AND voided_at IS NULL)
+        OR
+        (status = 'in_service' AND service_started_at IS NOT NULL AND service_completed_at IS NULL
+            AND awaiting_payment_at IS NULL AND completed_at IS NULL AND voided_at IS NULL)
+        OR
+        (status = 'service_completed' AND service_started_at IS NOT NULL AND service_completed_at IS NOT NULL
+            AND awaiting_payment_at IS NULL AND completed_at IS NULL AND voided_at IS NULL)
+        OR
+        (status = 'awaiting_payment' AND service_started_at IS NOT NULL AND service_completed_at IS NOT NULL
+            AND awaiting_payment_at IS NOT NULL AND completed_at IS NULL AND voided_at IS NULL)
+        OR
+        (status = 'completed' AND service_started_at IS NOT NULL AND service_completed_at IS NOT NULL
+            AND completed_at IS NOT NULL AND voided_at IS NULL)
+        OR
+        (status = 'voided' AND voided_at IS NOT NULL AND completed_at IS NULL)
+    )
 );
 
 CREATE INDEX visits_tenant_status ON visits (tenant_id, status, checked_in_at);
