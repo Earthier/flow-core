@@ -42,7 +42,7 @@ A check-then-insert sequence without a transaction, lock, or exclusion constrain
 
 Flow Core does not execute refunds or move money. A payment adapter must confirm provider outcomes and reconcile asynchronous webhooks before the host marks a refund complete.
 
-`BookingService` and `RegisterSessionService` require trusted tenant, actor, and role values from the host. The SQLite register repository, idempotency store, and audit writer must use the same PDO connection and shared `PdoTransactionManager` so command writes, idempotency results, and audit events commit or roll back together. The service returns the currently persisted aggregate after an idempotent retry; clients should treat the returned version as authoritative.
+`BookingService`, `VisitService`, and `RegisterSessionService` require trusted tenant, actor, and role values from the host. Visit opening requires an appointment already transitioned to `checked_in`; the visit repository enforces one visit per appointment within a tenant. The SQLite register repository, idempotency store, and audit writer must use the same PDO connection and shared `PdoTransactionManager` so command writes, idempotency results, and audit events commit or roll back together. The service returns the currently persisted aggregate after an idempotent retry; clients should treat the returned version as authoritative.
 
 ## Idempotency
 
