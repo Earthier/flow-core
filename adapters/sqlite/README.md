@@ -27,7 +27,7 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 
 ## Important limitations
 
-- The SQLite `BookingRepository` and PDO transaction manager are implemented. `CashRegisterSessionRepository`, `IdempotencyStore`, and `AuditWriter` adapters are still outstanding.
+- The SQLite `BookingRepository`, `IdempotencyStore`, and `AuditWriter`, plus the PDO transaction manager, are implemented. `CashRegisterSessionRepository` remains outstanding.
 - The appointment triggers protect staff-assigned overlaps, but do not allocate unassigned bookings or other shared resources.
 - A host must still authorize every operation and derive tenant IDs from trusted server-side identity.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
