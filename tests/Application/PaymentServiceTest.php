@@ -6,6 +6,7 @@ namespace BridgeWork\FlowCore\Tests\Application;
 
 use BridgeWork\FlowCore\Adapters\Pdo\PdoTransactionManager;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteAuditWriter;
+use BridgeWork\FlowCore\Adapters\Sqlite\SqliteBookingRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteCashRegisterSessionRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteIdempotencyStore;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqlitePaymentRepository;
@@ -82,6 +83,7 @@ final class PaymentServiceTest extends TestCase
             new Money(10000, 'EGP'),
             BookingStatus::CheckedIn
         );
+        (new SqliteBookingRepository($this->database))->saveForTenant('tenant-a', $appointment);
         $visit = Visit::fromAppointment('visit-a', $appointment, new DateTimeImmutable('2026-12-30T09:00:00Z'))
             ->transitionTo(VisitStatus::InService, new DateTimeImmutable('2026-12-30T09:05:00Z'))
             ->transitionTo(VisitStatus::ServiceCompleted, new DateTimeImmutable('2026-12-30T09:35:00Z'));
