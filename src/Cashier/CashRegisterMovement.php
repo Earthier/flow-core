@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BridgeWork\FlowCore\Cashier;
 
 use BridgeWork\FlowCore\Shared\Money;
+use DateTimeImmutable;
 use InvalidArgumentException;
 
 final readonly class CashRegisterMovement
@@ -13,6 +14,8 @@ final readonly class CashRegisterMovement
         public CashMovementType $type,
         public Money $amount,
         public string $reference,
+        public ?DateTimeImmutable $occurredAt = null,
+        public ?string $actorId = null,
     ) {
         if (trim($reference) === '') {
             throw new InvalidArgumentException('A movement reference is required.');
@@ -20,6 +23,9 @@ final readonly class CashRegisterMovement
         if ($amount->isZero()
             || ($type !== CashMovementType::Adjustment && $amount->isNegative())) {
             throw new InvalidArgumentException('Movement amount must be positive; adjustments may be signed.');
+        }
+        if ($actorId !== null && trim($actorId) === '') {
+            throw new InvalidArgumentException('Movement actor cannot be blank.');
         }
     }
 
@@ -34,13 +40,17 @@ final readonly class CashRegisterMovement
         return new Money($minor, $this->amount->currency);
     }
 
-    public static function adjustment(Money $signedAmount, string $reference): self
-    {
+    public static function adjustment(
+        Money $signedAmount,
+        string $reference,
+        ?DateTimeImmutable $occurredAt = null,
+        ?string $actorId = null,
+    ): self {
         if ($signedAmount->isZero() || trim($reference) === '') {
             throw new InvalidArgumentException('Adjustment amount and reference are required.');
         }
 
-        return new self(CashMovementType::Adjustment, $signedAmount, $reference);
+        return new self(CashMovementType::Adjustment, $signedAmount, $reference, $occurredAt, $actorId);
     }
 
     public function effect(): Money
