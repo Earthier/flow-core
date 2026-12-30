@@ -6,6 +6,11 @@ The project is currently experimental; versions and compatibility guarantees may
 
 ## Unreleased
 
+- Added tenant-scoped service catalog and staff directory repository ports with SQLite reference implementations.
+- Added persisted tenant business hours and staff weekly schedules, including timezone and recurring-window round trips.
+- Added a SQLite booking schedule policy that checks business hours, active staff membership, and staff working windows.
+- Added business-configuration integration tests for tenant isolation, active filtering, schedule persistence, and policy enforcement.
+
 - Added an atomic SQLite login rate limiter with configurable failure windows and lockout duration; it stores only a SHA-256 digest of the trusted client/email pair.
 - Added rate-limit tests for lockout, retry delay, success reset, independent client/email keys, and storage privacy.
 
