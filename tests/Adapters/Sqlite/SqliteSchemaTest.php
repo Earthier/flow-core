@@ -67,7 +67,7 @@ final class SqliteSchemaTest extends TestCase
         $insert = $this->database->prepare(
             "INSERT INTO register_movements
              (tenant_id, id, session_id, reference, movement_type, amount_minor, currency, occurred_at, actor_id)
-             VALUES ('tenant-a', :id, 'session-a', 'ref-1', 'sale', 100, 'USD', 2, 'actor')"
+             VALUES ('tenant-a', :id, 'session-a', 'ref-1', 'cash_sale', 100, 'USD', 2, 'actor')"
         );
         $insert->execute(['id' => 'movement-a']);
 
@@ -82,7 +82,7 @@ final class SqliteSchemaTest extends TestCase
         $insert = $this->database->prepare(
             "INSERT INTO register_movements
              (tenant_id, id, session_id, reference, movement_type, amount_minor, currency, occurred_at, actor_id)
-             VALUES ('tenant-a', 'movement-currency', 'session-a', 'ref-currency', 'sale', 100, 'EUR', 2, 'actor')"
+             VALUES ('tenant-a', 'movement-currency', 'session-a', 'ref-currency', 'cash_sale', 100, 'EUR', 2, 'actor')"
         );
 
         $this->expectException(PDOException::class);
@@ -100,7 +100,7 @@ final class SqliteSchemaTest extends TestCase
         $insert = $this->database->prepare(
             "INSERT INTO register_movements
              (tenant_id, id, session_id, reference, movement_type, amount_minor, currency, occurred_at, actor_id)
-             VALUES ('tenant-a', 'movement-closed', 'session-a', 'ref-closed', 'sale', 100, 'USD', 2, 'actor')"
+             VALUES ('tenant-a', 'movement-closed', 'session-a', 'ref-closed', 'cash_sale', 100, 'USD', 2, 'actor')"
         );
 
         $this->expectException(PDOException::class);
@@ -113,7 +113,7 @@ final class SqliteSchemaTest extends TestCase
         $this->database->exec(
             "INSERT INTO register_movements
              (tenant_id, id, session_id, reference, movement_type, amount_minor, currency, occurred_at, actor_id)
-             VALUES ('tenant-a', 'movement-immutable', 'session-a', 'ref-immutable', 'sale', 100, 'USD', 2, 'actor')"
+             VALUES ('tenant-a', 'movement-immutable', 'session-a', 'ref-immutable', 'cash_sale', 100, 'USD', 2, 'actor')"
         );
 
         $this->expectException(PDOException::class);
