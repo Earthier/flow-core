@@ -16,6 +16,7 @@ use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Catalog\ServiceDefinition;
 use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use BridgeWork\FlowCore\Shared\Money;
+use BridgeWork\FlowCore\Ports\BookingSchedulePolicy;
 use DateTimeImmutable;
 use DomainException;
 use PDO;
@@ -47,6 +48,11 @@ final class BookingServiceTest extends TestCase
         $transactions = new PdoTransactionManager($this->database);
         $this->service = new BookingService(
             new SqliteBookingRepository($this->database),
+            new class implements BookingSchedulePolicy {
+                public function assertBookable(string $tenantId, ?string $staffId, TimeRange $requestedTime): void
+                {
+                }
+            },
             new SqliteIdempotencyStore($this->database, $transactions),
             new SqliteAuditWriter($this->database),
             new CapabilityPolicy([
