@@ -29,11 +29,11 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 
 ## Important limitations
 
-- The SQLite `BookingRepository`, `IdempotencyStore`, and `AuditWriter`, plus the PDO transaction manager, are implemented. `CashRegisterSessionRepository` remains outstanding.
+- The SQLite booking, idempotency, audit, and cash-register session repositories are implemented, alongside the PDO transaction manager. Register-session saves return the new version; callers must retain it and reload on concurrency conflicts.
 - The appointment triggers protect staff-assigned overlaps, but do not allocate unassigned bookings or other shared resources.
 - A host must still authorize every operation and derive tenant IDs from trusted server-side identity.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
 - The idempotency adapter has no automatic expiry or stale-record cleanup policy. Hosts must define retention, cleanup, and operational recovery rules. Handle SQLite busy/locked errors with a bounded retry policy.
-- Financial movement types and signed effects must be mapped explicitly by a repository; this schema does not infer accounting semantics.
+- The register repository maps each movement type to the domain's signed drawer effect. Movement actor IDs and occurrence timestamps are required for persistence; the adapter will reject movements missing either field.
 
 Treat this schema as an integration starting point, not production certification.
