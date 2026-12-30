@@ -76,6 +76,17 @@ final readonly class WeeklySchedule
 
     public function timezone(): string { return $this->timezone; }
 
+    /** @return array<int, list<array{0: string, 1: string}>> */
+    public function windows(): array
+    {
+        return $this->windows;
+    }
+
+    public function timezone(): string
+    {
+        return $this->timezone;
+    }
+
     private function minutes(string $time): int
     {
         if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time)) throw new InvalidArgumentException('Working times must use HH:MM in 24-hour format.');

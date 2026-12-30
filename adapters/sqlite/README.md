@@ -46,6 +46,7 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 - The authentication service resolves active membership for a requested tenant, but the host must still enforce that context on every operation and derive tenant selection from trusted server-side routing or session state.
 - Login rate limits, secure cookies, CSRF protection, password reset, MFA, and user/tenant provisioning remain host responsibilities.
 - Holiday calendars, breaks, one-off staff time off, and resource-level scheduling remain host responsibilities; recurring schedules do not replace those rules.
+- Holiday calendars, breaks, one-off staff time off, and resource-level scheduling remain host responsibilities; recurring schedules do not replace those rules.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
 - The idempotency adapter has no automatic expiry or stale-record cleanup policy. Hosts must define retention, cleanup, and operational recovery rules. Handle SQLite busy/locked errors with a bounded retry policy.
 - The register repository maps each movement type to the domain's signed drawer effect. Movement actor IDs and occurrence timestamps are required for persistence; the adapter will reject movements missing either field.

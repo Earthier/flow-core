@@ -69,6 +69,9 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Tenant-scoped SQLite service catalog and staff directory repositories, with active-only listing.
 - Persisted tenant business hours and staff weekly schedules with IANA timezone round-tripping.
 - A SQLite booking schedule policy that enforces business hours and active staff working windows.
+- Tenant-scoped SQLite service catalog and staff directory repositories, with active-only listing.
+- Persisted tenant business hours and staff weekly schedules with IANA timezone round-tripping.
+- A SQLite booking schedule policy that enforces business hours and active staff working windows.
 - Booking lifecycle and explicit allowed status transitions.
 - Weekly working schedules using ISO weekdays and explicit IANA timezones.
 - Time-range overlap and booking-slot generation with blocked periods and service buffers.
