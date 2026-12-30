@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace BridgeWork\\FlowCore\\Adapters\\Sqlite;
 
 use BridgeWork\\FlowCore\\Ports\\IdempotencyStore;
-use BridgeWork\\FlowCore\\Ports\\TransactionManager;
+use BridgeWork\\FlowCore\\Adapters\\Pdo\\PdoTransactionManager;
 use BridgeWork\\FlowCore\\Shared\\IdempotencyKey;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -18,8 +18,11 @@ final class SqliteIdempotencyStore implements IdempotencyStore
 {
     public function __construct(
         private readonly PDO $connection,
-        private readonly TransactionManager $transactions,
+        private readonly PdoTransactionManager $transactions,
     ) {
+        if ($transactions->connection() !== $connection) {
+            throw new RuntimeException('Idempotency storage and transaction manager must share the same PDO connection.');
+        }
     }
 
     public function execute(
