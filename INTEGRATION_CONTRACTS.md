@@ -1,6 +1,16 @@
 # Integration Contracts
 
-Flow Core is a domain library. It does not own a database connection, HTTP request, authenticated user, tenant resolver, or transaction manager. A host application must implement the interfaces in `src/Ports`.
+Flow Core is a domain library. It does not own an HTTP request, cookie jar, login throttling, tenant-selection UI, or transaction manager. Framework-independent credential authentication, session persistence, and tenant-membership resolution are included; the host must supply the HTTP boundary and trusted request lifecycle.
+
+## Authentication and tenant context
+
+- Store passwords only as PHP password_hash output using PASSWORD_DEFAULT; never accept or persist plaintext passwords outside the authentication call.
+- AuthenticationService verifies credentials, issues 256-bit random bearer tokens, and persists only SHA-256 token hashes. The raw token is returned once and must be delivered only over TLS.
+- Session lifetimes are bounded to five minutes through thirty days. Hosts should choose shorter access lifetimes where appropriate and implement secure renewal/rotation policies.
+- Resolve a tenant context from the presented token and an active tenant membership. Never trust a tenant ID supplied by a browser without checking membership.
+- Disable or revoke access promptly when a user or membership is deactivated. Session revocation is persisted and session rows cannot be deleted or altered except for their first revocation.
+- The HTTP host remains responsible for rate-limiting login attempts, generic error responses, secure HttpOnly/Secure/SameSite cookies, CSRF protection for cookie-authenticated requests, TLS, origin checks, password reset, MFA, and account provisioning.
+- Do not place raw bearer tokens in URLs, logs, analytics, or exception messages. Treat them as secrets.
 
 ## Tenant isolation
 

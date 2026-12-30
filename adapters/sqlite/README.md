@@ -5,12 +5,13 @@ This directory contains an initial SQLite schema for community adapters.
 ## Scope
 
 - Tenant-scoped appointment, visit, immutable visit-invoice, captured-payment, refund, register-session, movement, idempotency, and audit tables.
-- Tenant-scoped SQLite repositories for bookings, visits, invoices, and register sessions, with microsecond-precision timestamp handling and optimistic version checks where applicable.
+- Tenant-scoped SQLite repositories for bookings, visits, invoices, register sessions, user accounts, tenant memberships, and authentication sessions.
 - Database-level prevention of overlapping active appointments for an assigned staff member.
 - One open register session per tenant/register.
 - Unique movement references per tenant/session.
 - Movement inserts require an open register session and matching currency; movement rows are immutable.
 - Append-only audit rows through SQLite triggers.
+- SHA-256-only authentication token storage, unique session hashes, and database-enforced session immutability except one-way revocation.
 - Append-only visit invoices, captured payments, and refunds, with database triggers preventing cumulative payments above the finalized visit invoice and cumulative refunds above the captured payment amount.
 - UTC Unix-microsecond timestamps and integer currency minor units.
 
@@ -30,7 +31,7 @@ php .\\bin\\migrate.php
 Or use your deployment's migration runner to apply every `*.sql` file in filename order, recording each migration version so applied files are not run again.
 
 ```sh
-sqlite3 flow-core.sqlite < adapters/sqlite/migrations/001_initial_schema.sql
+php bin/migrate.php
 ```
 
 Ensure the connection enables foreign-key enforcement. The migration also enables it for the connection that executes the file; SQLite foreign-key enforcement is connection-scoped, so configure it on every application connection.
@@ -39,7 +40,8 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 
 - The SQLite booking, visit, idempotency, audit, and cash-register session repositories are implemented, alongside the PDO transaction manager. Booking, visit, and register-session saves return the new version; callers must retain it and reload on concurrency conflicts.
 - The appointment triggers protect staff-assigned overlaps, but do not allocate unassigned bookings or other shared resources.
-- A host must still authorize every operation and derive tenant IDs from trusted server-side identity.
+- The authentication service resolves active membership for a requested tenant, but the host must still enforce that context on every operation and derive tenant selection from trusted server-side routing or session state.
+- Login rate limits, secure cookies, CSRF protection, password reset, MFA, and user/tenant provisioning remain host responsibilities.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
 - The idempotency adapter has no automatic expiry or stale-record cleanup policy. Hosts must define retention, cleanup, and operational recovery rules. Handle SQLite busy/locked errors with a bounded retry policy.
 - The register repository maps each movement type to the domain's signed drawer effect. Movement actor IDs and occurrence timestamps are required for persistence; the adapter will reject movements missing either field.

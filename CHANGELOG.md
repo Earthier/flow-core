@@ -6,6 +6,10 @@ The project is currently experimental; versions and compatibility guarantees may
 
 ## Unreleased
 
+- Added user accounts, tenant memberships, hashed opaque authentication sessions, session revocation, credential verification, and tenant-context resolution backed by active membership checks.
+- Added SQLite identity and session repositories with append-only session records and database-enforced revocation-only updates.
+- Added authentication integration tests for invalid credentials, disabled accounts, tenant isolation, expiry, revocation, and session immutability.
+
 - Added deterministic, ordered SQLite migration discovery with one transaction per unapplied migration and repeat-safe version tracking.
 - Added immutable, tenant-scoped visit invoices and database-level SQLite enforcement that cumulative captured payments cannot exceed the finalized invoice balance.
 - Updated payment capture orchestration to require a persisted invoice and verify that the supplied amount due matches its finalized total.

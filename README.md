@@ -59,7 +59,7 @@ export FLOW_CORE_DB="./var/flow-core.sqlite"
 php bin/migrate.php
 ```
 
-The migration runner is repeat-safe and records the applied migration. Create the database directory before running it. This initializes the persistence schema only; it does not create an administrator, configure authentication, seed business data, or launch a web application.
+The migration runner is repeat-safe and records the applied migration. Create the database directory before running it. This initializes the persistence schema only; it does not create an administrator, seed business data, configure HTTP cookies or CSRF protection, or launch a web application. User and tenant provisioning must be performed through a trusted host-side administrative workflow.
 
 ## Included primitives
 
@@ -78,6 +78,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Immutable cash register sessions with typed movements, duplicate-reference rejection, closeout variance, and signed adjustments.
 - Refund value object with remaining-captured-balance validation.
 - Configurable role/capability policy with deny-by-default behavior.
+- Credential authentication using PHP password verification, random opaque session tokens stored only as SHA-256 hashes, bounded session lifetime, revocation, and tenant-membership-backed context resolution.
 - Tenant-scoped repository, transaction, idempotency, and audit-writer interfaces.
 - An authorized register-session application service for open, movement, and close commands with idempotency and audit events.
 - An authorized booking application service for create, status transition, and reschedule commands with idempotency and audit events.
@@ -143,7 +144,8 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 ## Verification status
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
-- PHPUnit: **113 tests, 223 assertions passed** in the latest confirmed run.
+- Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
+- PHPUnit: **120 tests, 254 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
@@ -156,8 +158,8 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 - No customer PII model, staff directory, or persisted staff scheduling repository.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
-- No multi-tenant data isolation implementation; host integration must enforce it.
-- No production security certification.
+- Tenant membership records and tenant-context resolution are included, but they are not a complete multi-tenant security boundary. Hosts must derive the requested tenant from trusted routing or server-side selection and enforce the returned context on every operation.
+- No production security certification. The authentication service does not provide HTTP middleware, login throttling, password reset, MFA, secure cookie configuration, CSRF protection, or account provisioning.
 
 ## Third-party notices
 
