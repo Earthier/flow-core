@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Application;
+namespace BridgeWork\FlowCore\Application;
 
-use BridgeWork\\FlowCore\\Authorization\\AuthorizationException;
-use BridgeWork\\FlowCore\\Authorization\\CapabilityPolicy;
-use BridgeWork\\FlowCore\\Ports\\ResourceListRepository;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
+use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
+use BridgeWork\FlowCore\Ports\ResourceListRepository;
 use InvalidArgumentException;
 
 final readonly class ResourceListService
@@ -14,8 +14,7 @@ final readonly class ResourceListService
     public function __construct(
         private ResourceListRepository $resources,
         private CapabilityPolicy $policy,
-    ) {
-    }
+    ) {}
 
     /** @return array{items:list<array<string, mixed>>,total:int} */
     public function bookings(string $tenantId, string $actorId, string $role, ?string $status, int $limit, int $offset): array

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Http;
+namespace BridgeWork\FlowCore\Tests\Http;
 
-use BridgeWork\\FlowCore\\Application\\ResourceListService;
-use BridgeWork\\FlowCore\\Authorization\\CapabilityPolicy;
-use BridgeWork\\FlowCore\\Http\\HttpRequest;
-use BridgeWork\\FlowCore\\Http\\ResourceListController;
-use BridgeWork\\FlowCore\\Identity\\TenantContext;
-use BridgeWork\\FlowCore\\Ports\\ResourceListRepository;
-use PHPUnit\\Framework\\TestCase;
+use BridgeWork\FlowCore\Application\ResourceListService;
+use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
+use BridgeWork\FlowCore\Http\HttpRequest;
+use BridgeWork\FlowCore\Http\ResourceListController;
+use BridgeWork\FlowCore\Identity\TenantContext;
+use BridgeWork\FlowCore\Ports\ResourceListRepository;
+use PHPUnit\Framework\TestCase;
 
 final class ResourceListControllerTest extends TestCase
 {
@@ -23,12 +23,10 @@ final class ResourceListControllerTest extends TestCase
         $controller = new ResourceListController(new ResourceListService(
             $repository, new CapabilityPolicy(['manager' => ['booking.read']])
         ));
-
         $response = $controller->handle(
             new HttpRequest('GET', '/api/v1/bookings?status=confirmed&limit=10&offset=20'),
             new TenantContext('tenant-a', 'manager-a', 'manager')
         );
-
         self::assertSame(200, $response->status);
         self::assertStringContainsString('"has_more":true', $response->body);
         self::assertStringContainsString('"total":31', $response->body);
@@ -40,7 +38,6 @@ final class ResourceListControllerTest extends TestCase
         $repository->expects(self::never())->method('listBookings');
         $controller = new ResourceListController(new ResourceListService($repository, new CapabilityPolicy(['manager' => ['booking.read']])));
         $context = new TenantContext('tenant-a', 'manager-a', 'manager');
-
         self::assertSame(422, $controller->handle(new HttpRequest('GET', '/api/v1/bookings?status=unknown'), $context)->status);
         self::assertSame(422, $controller->handle(new HttpRequest('GET', '/api/v1/bookings?limit=1000'), $context)->status);
     }

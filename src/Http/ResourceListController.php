@@ -2,20 +2,17 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Http;
+namespace BridgeWork\FlowCore\Http;
 
-use BridgeWork\\FlowCore\\Application\\ResourceListService;
-use BridgeWork\\FlowCore\\Authorization\\AuthorizationException;
-use BridgeWork\\FlowCore\\Booking\\BookingStatus;
-use BridgeWork\\FlowCore\\Identity\\TenantContext;
-use BridgeWork\\FlowCore\\Visit\\VisitStatus;
-use Throwable;
+use BridgeWork\FlowCore\Application\ResourceListService;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
+use BridgeWork\FlowCore\Booking\BookingStatus;
+use BridgeWork\FlowCore\Identity\TenantContext;
+use BridgeWork\FlowCore\Visit\VisitStatus;
 
 final readonly class ResourceListController
 {
-    public function __construct(private ResourceListService $lists)
-    {
-    }
+    public function __construct(private ResourceListService $lists) {}
 
     public function handle(HttpRequest $request, TenantContext $context): HttpResponse
     {
@@ -26,25 +23,22 @@ final readonly class ResourceListController
         $path = parse_url($request->path, PHP_URL_PATH) ?: '/';
         $query = [];
         parse_str((string) (parse_url($request->path, PHP_URL_QUERY) ?? ''), $query);
-
         $kind = match (rtrim($path, '/')) {
             '/api/v1/bookings' => 'booking',
             '/api/v1/visits' => 'visit',
             default => null,
         };
-        if ($kind === null) {
-            return HttpResponse::json(404, ['error' => 'Not found.']);
-        }
+        if ($kind === null) return HttpResponse::json(404, ['error' => 'Not found.']);
 
-        $allowed = $kind === 'booking' ? BookingStatus::class : VisitStatus::class;
+        $statusClass = $kind === 'booking' ? BookingStatus::class : VisitStatus::class;
         $status = isset($query['status']) && is_string($query['status']) ? $query['status'] : null;
-        if ($status !== null && $allowed::tryFrom($status) === null) {
+        if ($status !== null && $statusClass::tryFrom($status) === null) {
             return HttpResponse::json(422, ['error' => 'Invalid status filter.']);
         }
 
-        $limit = self::positiveInteger($query['limit'] ?? '25');
-        $offset = self::nonNegativeInteger($query['offset'] ?? '0');
-        if ($limit === null || $limit > 100 || $offset === null || $offset > 1000000) {
+        $limit = self::integer($query['limit'] ?? '25', 1, 100);
+        $offset = self::integer($query['offset'] ?? '0', 0, 1000000);
+        if ($limit === null || $offset === null) {
             return HttpResponse::json(422, ['error' => 'Pagination values are invalid. Limit must be 1–100 and offset must be 0–1000000.']);
         }
 
@@ -64,22 +58,13 @@ final readonly class ResourceListController
             ]);
         } catch (AuthorizationException) {
             return HttpResponse::json(403, ['error' => 'Operation is not permitted.']);
-        } catch (Throwable) {
-            return HttpResponse::json(400, ['error' => 'Invalid list request.']);
         }
     }
 
-    private static function positiveInteger(mixed $value): ?int
+    private static function integer(mixed $value, int $minimum, int $maximum): ?int
     {
         if (!is_string($value) && !is_int($value)) return null;
-        $validated = filter_var($value, FILTER_VALIDATE_INT);
-        return $validated !== false && $validated > 0 ? $validated : null;
-    }
-
-    private static function nonNegativeInteger(mixed $value): ?int
-    {
-        if (!is_string($value) && !is_int($value)) return null;
-        $validated = filter_var($value, FILTER_VALIDATE_INT);
-        return $validated !== false && $validated >= 0 ? $validated : null;
+        $parsed = filter_var($value, FILTER_VALIDATE_INT);
+        return $parsed !== false && $parsed >= $minimum && $parsed <= $maximum ? $parsed : null;
     }
 }
