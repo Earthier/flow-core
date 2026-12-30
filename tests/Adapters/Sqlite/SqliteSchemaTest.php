@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Tests\Adapters\Sqlite;
 
 use PDO;
 use PDOException;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 final class SqliteSchemaTest extends TestCase
