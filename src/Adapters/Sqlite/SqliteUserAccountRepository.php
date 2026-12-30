@@ -38,6 +38,23 @@ final class SqliteUserAccountRepository implements UserAccountRepository
         return $user;
     }
 
+    public function setActive(string $userId, bool $active): bool
+    {
+        $statement = $this->connection->prepare('UPDATE users SET active = :active WHERE id = :id');
+        $statement->execute(['active' => $active ? 1 : 0, 'id' => $userId]);
+        return $statement->rowCount() === 1;
+    }
+
+    public function updatePasswordHash(string $userId, string $passwordHash): bool
+    {
+        if (password_get_info($passwordHash)['algo'] === null) {
+            throw new \\InvalidArgumentException('A supported password hash is required.');
+        }
+        $statement = $this->connection->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
+        $statement->execute(['password_hash' => $passwordHash, 'id' => $userId]);
+        return $statement->rowCount() === 1;
+    }
+
     private function hydrate(array $row): UserAccount
     {
         return new UserAccount((string) $row['id'], (string) $row['email'], (string) $row['password_hash'], self::fromMicroseconds((int) $row['created_at']), (int) $row['active'] === 1);
