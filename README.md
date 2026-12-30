@@ -72,6 +72,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - A framework-neutral business configuration HTTP controller for service and staff catalogs, business hours, staff schedules, and one-off schedule blocks.
 - A framework-neutral booking command HTTP controller for creation, status transitions, and rescheduling with required idempotency keys.
 - A framework-neutral visit HTTP controller for opening visits from checked-in appointments and recording visit lifecycle transitions.
+- A framework-neutral visit-invoice HTTP controller for finalizing a host-calculated invoice total after service completion.
 - A framework-neutral register-session HTTP controller for opening tills, recording movements, and closing sessions with counted cash.
 - A framework-neutral payment HTTP controller for recording externally confirmed captures and refunds against finalized visit invoices.
 - Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
@@ -159,6 +160,14 @@ The configured `CapabilityPolicy` must grant `service.read`, `service.manage`, `
 
 Every booking command requires a valid `Idempotency-Key` header. The controller requires a trusted `TenantContext`, and the host must configure the booking repository, service catalog, schedule policy, idempotency store, and audit writer with the transaction behavior required by `BookingService`.
 
+`VisitInvoiceController` exposes invoice finalization:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/visits/{visitId}/invoice` | Finalize the trusted host-calculated total for a visit awaiting payment |
+
+Invoice finalization requires the `invoice.finalize` capability and an `Idempotency-Key`. The host must calculate the authoritative total from trusted catalog, tax, discount, and adjustment data; the request amount must never be accepted directly from an untrusted customer-facing client. Finalized invoices are immutable and unique per tenant/visit.
+
 `VisitController` exposes visit commands:
 
 | Method | Endpoint | Purpose |
@@ -216,7 +225,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No booking/visit search or list API, payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, booking, visit, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
+- No booking/visit search or list API, payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
