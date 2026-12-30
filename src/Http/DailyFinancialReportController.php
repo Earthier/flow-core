@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Http;
+namespace BridgeWork\FlowCore\Http;
 
-use BridgeWork\\FlowCore\\Application\\DailyFinancialReportService;
-use BridgeWork\\FlowCore\\Authorization\\AuthorizationException;
-use BridgeWork\\FlowCore\\Identity\\TenantContext;
+use BridgeWork\FlowCore\Application\DailyFinancialReportService;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
+use BridgeWork\FlowCore\Identity\TenantContext;
 use InvalidArgumentException;
 
 final readonly class DailyFinancialReportController
