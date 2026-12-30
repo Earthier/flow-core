@@ -142,7 +142,9 @@ final class SqliteCashRegisterSessionRepository implements CashRegisterSessionRe
              VALUES (:tenant_id, :id, :session_id, :reference, :movement_type, :amount_minor, :currency, :occurred_at, :actor_id)'
         );
 
+        $seenReferences = [];
         foreach ($session->movements as $movement) {
+            $seenReferences[$movement->reference] = true;
             if ($movement->occurredAt === null || $movement->actorId === null) {
                 throw new RuntimeException('Persisted register movements require an actor ID and occurrence timestamp.');
             }
@@ -170,6 +172,12 @@ final class SqliteCashRegisterSessionRepository implements CashRegisterSessionRe
                 'occurred_at' => $occurredAt,
                 'actor_id' => $movement->actorId,
             ]);
+        }
+
+        foreach (array_keys($existing) as $reference) {
+            if (!isset($seenReferences[$reference])) {
+                throw new ConcurrencyException('Persisted register movements cannot be removed from a session.');
+            }
         }
     }
 
