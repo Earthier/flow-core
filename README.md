@@ -79,6 +79,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Refund value object with remaining-captured-balance validation.
 - Configurable role/capability policy with deny-by-default behavior.
 - Credential authentication using PHP password verification, random opaque session tokens stored only as SHA-256 hashes, bounded session lifetime, revocation, and tenant-membership-backed context resolution.
+- Framework-neutral authentication HTTP controller for login, tenant-context resolution, and logout, with a required host-supplied login rate limiter.
 - Tenant-scoped repository, transaction, idempotency, and audit-writer interfaces.
 - An authorized register-session application service for open, movement, and close commands with idempotency and audit events.
 - An authorized booking application service for create, status transition, and reschedule commands with idempotency and audit events.
@@ -154,7 +155,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No HTTP API, user interface, installer, or complete application. Ordered SQLite migrations and a PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
+- No general business HTTP API, user interface, installer, or complete application. A small framework-neutral authentication HTTP controller is included. Ordered SQLite migrations and a PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
