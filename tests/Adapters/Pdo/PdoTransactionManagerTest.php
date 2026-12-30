@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Adapters\\Pdo;
+namespace BridgeWork\FlowCore\Tests\Adapters\Pdo;
 
-use BridgeWork\\FlowCore\\Adapters\\Pdo\\PdoTransactionManager;
-use PHPUnit\\Framework\\TestCase;
+use BridgeWork\FlowCore\Adapters\Pdo\PdoTransactionManager;
+use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 final class PdoTransactionManagerTest extends TestCase
 {
     public function testCommitsSuccessfulOperation(): void
     {
-        if (!in_array('sqlite', \\PDO::getAvailableDrivers(), true)) {
+        if (!in_array('sqlite', \PDO::getAvailableDrivers(), true)) {
             self::markTestSkipped('PDO SQLite driver is not installed.');
         }
 
-        $pdo = new \\PDO('sqlite::memory:');
+        $pdo = new \PDO('sqlite::memory:');
         $pdo->exec('CREATE TABLE checks (value TEXT NOT NULL)');
         $transactions = new PdoTransactionManager($pdo);
 
@@ -32,11 +32,11 @@ final class PdoTransactionManagerTest extends TestCase
 
     public function testRollsBackFailedOperation(): void
     {
-        if (!in_array('sqlite', \\PDO::getAvailableDrivers(), true)) {
+        if (!in_array('sqlite', \PDO::getAvailableDrivers(), true)) {
             self::markTestSkipped('PDO SQLite driver is not installed.');
         }
 
-        $pdo = new \\PDO('sqlite::memory:');
+        $pdo = new \PDO('sqlite::memory:');
         $pdo->exec('CREATE TABLE checks (value TEXT NOT NULL)');
         $transactions = new PdoTransactionManager($pdo);
 
@@ -56,11 +56,11 @@ final class PdoTransactionManagerTest extends TestCase
 
     public function testNestedFailureCanBeCaughtWithoutRollingBackOuterWork(): void
     {
-        if (!in_array('sqlite', \\PDO::getAvailableDrivers(), true)) {
+        if (!in_array('sqlite', \PDO::getAvailableDrivers(), true)) {
             self::markTestSkipped('PDO SQLite driver is not installed.');
         }
 
-        $pdo = new \\PDO('sqlite::memory:');
+        $pdo = new \PDO('sqlite::memory:');
         $pdo->exec('CREATE TABLE checks (value TEXT NOT NULL)');
         $transactions = new PdoTransactionManager($pdo);
 
@@ -77,7 +77,7 @@ final class PdoTransactionManagerTest extends TestCase
             $pdo->exec("INSERT INTO checks (value) VALUES ('outer-after')");
         });
 
-        $values = $pdo->query('SELECT value FROM checks ORDER BY rowid')->fetchAll(\\PDO::FETCH_COLUMN);
+        $values = $pdo->query('SELECT value FROM checks ORDER BY rowid')->fetchAll(\PDO::FETCH_COLUMN);
         self::assertSame(['outer', 'outer-after'], $values);
     }
 }
