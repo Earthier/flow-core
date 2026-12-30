@@ -170,6 +170,15 @@ Every booking command requires a valid `Idempotency-Key` header. The controller 
 
 The host must grant `booking.read` and `visit.read` separately. Unknown or cross-tenant IDs return the same not-found response.
 
+`ResourceListController` exposes bounded tenant-scoped collection reads:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/bookings?status=confirmed&limit=25&offset=0` | List bookings, optionally filtered by a valid booking status |
+| GET | `/api/v1/visits?status=checked_in&limit=25&offset=0` | List visits, optionally filtered by a valid visit status |
+
+Both list endpoints default to 25 records, accept a maximum page size of 100, and return `total`, `limit`, `offset`, and `has_more` pagination metadata. The `booking.read` and `visit.read` capabilities are checked independently. Tenant identity is taken only from the trusted `TenantContext`; it is never accepted from query parameters. The SQLite adapter uses deterministic newest-first ordering with an ID tie-breaker.
+
 `VisitInvoiceController` exposes invoice finalization:
 
 | Method | Endpoint | Purpose |
@@ -226,7 +235,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
 - Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
-- PHPUnit: **170 tests, 453 assertions passed** in the latest confirmed run.
+- PHPUnit: **173 tests, 462 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
@@ -235,7 +244,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No booking/visit search or list API, payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
+- No advanced booking/visit search (date, customer, or staff filters), payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
