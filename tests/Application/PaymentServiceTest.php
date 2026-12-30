@@ -11,6 +11,7 @@ use BridgeWork\FlowCore\Adapters\Sqlite\SqliteCashRegisterSessionRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteIdempotencyStore;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqlitePaymentRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteRefundRepository;
+use BridgeWork\FlowCore\Adapters\Sqlite\SqliteRefundRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteVisitRepository;
 use BridgeWork\FlowCore\Application\PaymentService;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
@@ -19,6 +20,7 @@ use BridgeWork\FlowCore\Booking\BookingStatus;
 use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Cashier\CashRegisterSession;
 use BridgeWork\FlowCore\Cashier\PaymentMethod;
+use BridgeWork\FlowCore\Cashier\Refund;
 use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use BridgeWork\FlowCore\Shared\Money;
 use BridgeWork\FlowCore\Visit\Visit;
@@ -27,6 +29,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use DomainException;
 use PDO;
+use PDOException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -195,11 +198,11 @@ final class PaymentServiceTest extends TestCase
             new Money(10000, 'EGP'), new Money(10000, 'EGP'), PaymentMethod::Card,
             new DateTimeImmutable('2026-12-30T09:40:00Z'), IdempotencyKey::fromString('payment:capture:db-refund')
         );
-        $refunds = new \\BridgeWork\\FlowCore\\Adapters\\Sqlite\\SqliteRefundRepository($this->database);
+        $refunds = new SqliteRefundRepository($this->database);
         $refunds->saveForTenant(
             'tenant-a',
             $payment->id,
-            new \\BridgeWork\\FlowCore\\Cashier\\Refund(
+            new Refund(
                 'refund-db-a',
                 $payment->reference,
                 new Money(7000, 'EGP'),
@@ -209,11 +212,11 @@ final class PaymentServiceTest extends TestCase
             'manager-a'
         );
 
-        $this->expectException(\\PDOException::class);
+        $this->expectException(PDOException::class);
         $refunds->saveForTenant(
             'tenant-a',
             $payment->id,
-            new \\BridgeWork\\FlowCore\\Cashier\\Refund(
+            new Refund(
                 'refund-db-b',
                 $payment->reference,
                 new Money(4000, 'EGP'),
