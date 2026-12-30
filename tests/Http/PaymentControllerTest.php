@@ -36,6 +36,8 @@ final class PaymentControllerTest extends TestCase
 {
     private PDO $db;
     private PaymentController $controller;
+    private SqlitePaymentRepository $payments;
+    private SqliteCashRegisterSessionRepository $registers;
     private TenantContext $manager;
     private TenantContext $cashier;
 
@@ -58,16 +60,16 @@ final class PaymentControllerTest extends TestCase
         $this->db->exec("INSERT INTO tenants(id, created_at) VALUES('tenant-a', 1), ('tenant-b', 1)");
 
         $transactions = new PdoTransactionManager($this->db);
-        $payments = new SqlitePaymentRepository($this->db);
+        $this->payments = new SqlitePaymentRepository($this->db);
         $invoices = new SqliteVisitInvoiceRepository($this->db);
         $visits = new SqliteVisitRepository($this->db);
-        $registers = new SqliteCashRegisterSessionRepository($this->db, $transactions);
+        $this->registers = new SqliteCashRegisterSessionRepository($this->db, $transactions);
         $service = new PaymentService(
-            $payments,
+            $this->payments,
             $invoices,
             new SqliteRefundRepository($this->db),
             $visits,
-            $registers,
+            $this->registers,
             new SqliteIdempotencyStore($this->db, $transactions),
             new SqliteAuditWriter($this->db),
             new CapabilityPolicy([
@@ -94,7 +96,7 @@ final class PaymentControllerTest extends TestCase
             ->transitionTo(VisitStatus::ServiceCompleted, new DateTimeImmutable('2026-12-30T09:35:00Z'));
         $visits->saveForTenant('tenant-a', $visit);
         $invoices->saveForTenant('tenant-a', new VisitInvoice('visit-a', new Money(10000, 'EGP'), new DateTimeImmutable('2026-12-30T09:36:00Z')));
-        $registers->saveForTenant('tenant-a', CashRegisterSession::open(
+        $this->registers->saveForTenant('tenant-a', CashRegisterSession::open(
             'register-session-a',
             'register-a',
             'manager-a',
@@ -122,8 +124,8 @@ final class PaymentControllerTest extends TestCase
         self::assertSame(201, $retry->status);
         self::assertSame(10000, $this->decode($first)['payment']['amount_minor']);
         self::assertSame(2000, $this->decode($first)['payment']['change_minor']);
-        self::assertSame(1, (int) $this->db->query('SELECT COUNT(*) FROM payments')->fetchColumn());
-        self::assertSame(15000, (int) $this->db->query("SELECT expected_balance_minor FROM register_sessions WHERE id='register-session-a'")->fetchColumn());
+        self::assertCount(1, $this->payments->findForVisit('tenant-a', 'visit-a'));
+        self::assertSame(15000, $this->registers->findForTenant('tenant-a', 'register-session-a')?->expectedBalance()->minor);
     }
 
     public function testCashRefundRecordsRefundAndCashDrawerOutflow(): void
