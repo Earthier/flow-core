@@ -14,6 +14,9 @@ The project is currently experimental; versions and compatibility guarantees may
 - Included the customer identifier in the booking idempotency fingerprint to prevent cross-customer key reuse.
 - Added tenant-scoped one-off schedule blocks for business closures and staff time off, with SQLite persistence and booking-policy enforcement.
 - Added schedule-block overlap, tenant-isolation, deletion, and policy integration tests.
+- Added BusinessConfigurationService with role-capability checks, transaction-wrapped repository writes, and audit events.
+- Added a framework-neutral business configuration HTTP controller for service/staff catalogs, business hours, staff schedules, and schedule-block management.
+- Added HTTP integration tests for tenant isolation, authorization, malformed requests, validation errors, and configuration persistence.
 
 - Added an atomic SQLite login rate limiter with configurable failure windows and lockout duration; it stores only a SHA-256 digest of the trusted client/email pair.
 - Added rate-limit tests for lockout, retry delay, success reset, independent client/email keys, and storage privacy.

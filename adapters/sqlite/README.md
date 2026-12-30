@@ -8,6 +8,7 @@ This directory contains an initial SQLite schema for community adapters.
 - Tenant-scoped SQLite repositories for bookings, visits, invoices, register sessions, user accounts, tenant memberships, authentication sessions, service catalog, and staff directory.
 - Persisted tenant business hours and staff weekly schedules with timezone metadata and ordered working windows.
 - A reference booking schedule policy that checks business hours, active staff membership, staff working windows, tenant-wide closure blocks, and staff-specific time-off blocks.
+- A framework-neutral business configuration HTTP controller; the host must resolve a trusted TenantContext before dispatch.
 - Tenant-scoped SQLite schedule-block repository for one-off business closures and staff time off, stored as UTC microsecond intervals.
 - Database-level prevention of overlapping active appointments for an assigned staff member.
 - One open register session per tenant/register.
@@ -47,6 +48,7 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 - The authentication service resolves active membership for a requested tenant, but the host must still enforce that context on every operation and derive tenant selection from trusted server-side routing or session state.
 - Login rate limits, secure cookies, CSRF protection, password reset, MFA, and user/tenant provisioning remain host responsibilities.
 - Recurring holiday calendars, breaks, and resource-level scheduling remain host responsibilities. One-off tenant closures and staff time-off intervals can be persisted as schedule blocks.
+- Business configuration writes and audit events must use the same transaction-capable PDO connection. The controller is not a substitute for host authentication middleware or a complete business API.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
 - The idempotency adapter has no automatic expiry or stale-record cleanup policy. Hosts must define retention, cleanup, and operational recovery rules. Handle SQLite busy/locked errors with a bounded retry policy.
 - The register repository maps each movement type to the domain's signed drawer effect. Movement actor IDs and occurrence timestamps are required for persistence; the adapter will reject movements missing either field.
