@@ -81,6 +81,7 @@ final class VisitServiceTest extends TestCase
             new DateTimeImmutable('2026-12-30T09:10:00Z'),
             IdempotencyKey::fromString('visit:start:a')
         );
+        self::assertSame(BookingStatus::InService, $this->bookings->findForTenant('tenant-a', 'appointment-a')?->status);
         $visit = $this->service->transition(
             'tenant-a',
             'staff-a',
@@ -90,6 +91,7 @@ final class VisitServiceTest extends TestCase
             new DateTimeImmutable('2026-12-30T09:40:00Z'),
             IdempotencyKey::fromString('visit:service-complete:a')
         );
+        self::assertSame(BookingStatus::Completed, $this->bookings->findForTenant('tenant-a', 'appointment-a')?->status);
         $visit = $this->service->transition(
             'tenant-a',
             'manager-a',
