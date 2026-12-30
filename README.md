@@ -51,6 +51,7 @@ The reference migration can be applied with the included CLI command. Set `FLOW_
 PowerShell:
 
 ```powershell
+New-Item -ItemType Directory -Force .\var | Out-Null
 $env:FLOW_CORE_DB = ".\var\flow-core.sqlite"
 php .\bin\migrate.php
 ```
@@ -58,6 +59,7 @@ php .\bin\migrate.php
 Linux/macOS:
 
 ```bash
+mkdir -p ./var
 export FLOW_CORE_DB="./var/flow-core.sqlite"
 php bin/migrate.php
 ```
