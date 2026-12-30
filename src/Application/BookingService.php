@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BridgeWork\FlowCore\Application;
 
 use BridgeWork\FlowCore\Audit\AuditEvent;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
 use BridgeWork\FlowCore\Booking\Appointment;
 use BridgeWork\FlowCore\Booking\BookingRequest;
@@ -223,7 +224,7 @@ final readonly class BookingService
             throw new InvalidArgumentException('Tenant, actor, and role must come from a trusted authenticated context.');
         }
         if (!$this->policy->allows($role, $capability)) {
-            throw new DomainException('Actor is not authorized to perform this booking operation.');
+            throw new AuthorizationException('Actor is not authorized to perform this booking operation.');
         }
     }
 
