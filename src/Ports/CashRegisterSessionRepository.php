@@ -13,6 +13,12 @@ interface CashRegisterSessionRepository
     /** Must enforce at most one open session per tenant/register in the database. */
     public function findOpenForRegister(string $tenantId, string $registerId): ?CashRegisterSession;
 
-    /** Persist with optimistic locking or an equivalent concurrency control. */
-    public function saveForTenant(string $tenantId, CashRegisterSession $session): void;
+    /**
+     * Saves a new session at version 1 or updates an existing session using its
+     * current version as the optimistic-lock precondition. Returns the saved
+     * aggregate with its incremented version.
+     *
+     * @throws BridgeWorkFlowCoreAdaptersPdoConcurrencyException
+     */
+    public function saveForTenant(string $tenantId, CashRegisterSession $session): CashRegisterSession;
 }
