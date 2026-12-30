@@ -23,6 +23,7 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added a required host schedule-policy port so booking commands validate working hours, staff schedules, holidays, breaks, and blocked periods before persistence.
 - Added tenant-scoped SQLite visit persistence with chronological lifecycle milestones and optimistic version checks.
 - Added visit application commands for front-desk opening, lifecycle transitions, idempotent retries, authorization, and audit events.
+- Added a repeat-safe SQLite migration CLI that records applied schema versions and validates the required environment configuration.
 - Added an atomic SQLite idempotency store that records JSON-compatible results in the same transaction as the operation and verifies that it shares the transaction manager's PDO connection.
 - Added SQLite schema tests for tenant-scoped booking overlap, register-session uniqueness, movement references, and immutable audit events.
 - Licensed the clean-room package under MIT; the license does not extend to the legacy deployment export.
