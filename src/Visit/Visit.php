@@ -91,6 +91,27 @@ final readonly class Visit
             }
         }
 
+        $validState = match ($status) {
+            VisitStatus::CheckedIn => $serviceStartedAt === null
+                && $serviceCompletedAt === null && $awaitingPaymentAt === null
+                && $completedAt === null && $voidedAt === null,
+            VisitStatus::InService => $serviceStartedAt !== null
+                && $serviceCompletedAt === null && $awaitingPaymentAt === null
+                && $completedAt === null && $voidedAt === null,
+            VisitStatus::ServiceCompleted => $serviceStartedAt !== null
+                && $serviceCompletedAt !== null && $awaitingPaymentAt === null
+                && $completedAt === null && $voidedAt === null,
+            VisitStatus::AwaitingPayment => $serviceStartedAt !== null
+                && $serviceCompletedAt !== null && $awaitingPaymentAt !== null
+                && $completedAt === null && $voidedAt === null,
+            VisitStatus::Completed => $serviceStartedAt !== null
+                && $serviceCompletedAt !== null && $completedAt !== null && $voidedAt === null,
+            VisitStatus::Voided => $voidedAt !== null && $completedAt === null,
+        };
+        if (!$validState) {
+            throw new InvalidArgumentException('Persisted visit status does not match its milestone timestamps.');
+        }
+
         return new self(
             $id,
             $appointmentId,
