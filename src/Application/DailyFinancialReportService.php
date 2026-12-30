@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Application;
+namespace BridgeWork\FlowCore\Application;
 
-use BridgeWork\\FlowCore\\Authorization\\AuthorizationException;
-use BridgeWork\\FlowCore\\Authorization\\CapabilityPolicy;
-use BridgeWork\\FlowCore\\Ports\\DailyFinancialReportRepository;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
+use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
+use BridgeWork\FlowCore\Ports\DailyFinancialReportRepository;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -32,7 +32,7 @@ final readonly class DailyFinancialReportService
         try {
             $start = new DateTimeImmutable($from);
             $end = new DateTimeImmutable($to);
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             throw new InvalidArgumentException('Report dates must be valid RFC 3339 date-times.', 0, $error);
         }
         if (!self::hasExplicitTimezone($from) || !self::hasExplicitTimezone($to)) {
@@ -61,6 +61,6 @@ final readonly class DailyFinancialReportService
 
     private static function hasExplicitTimezone(string $value): bool
     {
-        return preg_match('/(?:Z|[+-][0-9]{2}:[0-9]{2})\\z/i', trim($value)) === 1;
+        return preg_match('/(?:Z|[+-][0-9]{2}:[0-9]{2})\z/i', trim($value)) === 1;
     }
 }
