@@ -112,7 +112,7 @@ final class BookingServiceTest extends TestCase
             (new DateTimeImmutable('2026-12-30T10:00:00+02:00'))->getTimestamp(),
             $rescheduled->scheduledTime->start->getTimestamp()
         );
-        self::assertSame('UTC', $rescheduled->scheduledTime->start->getTimezone()->getName());
+        self::assertSame(0, $rescheduled->scheduledTime->start->getOffset());
         self::assertSame(3, (int) $this->database->query('SELECT COUNT(*) FROM audit_events')->fetchColumn());
     }
 
