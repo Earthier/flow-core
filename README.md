@@ -143,7 +143,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 ## Verification status
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
-- PHPUnit: **103 tests, 196 assertions passed** in the latest confirmed run.
+- PHPUnit: **109 tests, 216 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
