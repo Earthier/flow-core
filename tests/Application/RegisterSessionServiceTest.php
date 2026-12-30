@@ -6,7 +6,6 @@ namespace BridgeWork\FlowCore\Tests\Application;
 
 use BridgeWork\FlowCore\Adapters\Pdo\PdoTransactionManager;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteAuditWriter;
-use BridgeWork\FlowCore\Adapters\Sqlite\SqliteBookingRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteCashRegisterSessionRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteIdempotencyStore;
 use BridgeWork\FlowCore\Application\RegisterSessionService;
