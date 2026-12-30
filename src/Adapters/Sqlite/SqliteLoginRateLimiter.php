@@ -37,7 +37,7 @@ final class SqliteLoginRateLimiter implements LoginRateLimiter
         $blockMicros = $this->blockSeconds * 1_000_000;
         $statement = $this->connection->prepare(
             'INSERT INTO login_rate_limits (key_hash, failures, window_started_at, blocked_until, updated_at)
-             VALUES (:key_hash, 1, :now, NULL, :now)
+             VALUES (:key_hash, 1, :window_started_at, NULL, :updated_at)
              ON CONFLICT (key_hash) DO UPDATE SET
                 failures = CASE
                     WHEN excluded.updated_at - login_rate_limits.window_started_at >= :window_reset
@@ -54,7 +54,8 @@ final class SqliteLoginRateLimiter implements LoginRateLimiter
         );
         $statement->execute([
             'key_hash' => self::keyHash($clientKey, $normalizedEmail),
-            'now' => $nowValue,
+            'window_started_at' => $nowValue,
+            'updated_at' => $nowValue,
             'window_reset' => $windowMicros,
             'window_start_reset' => $windowMicros,
             'window_count_reset' => $windowMicros,
