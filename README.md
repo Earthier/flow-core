@@ -215,6 +215,16 @@ Register commands require a valid `Idempotency-Key` header and trusted `TenantCo
 
 Payment commands require a valid `Idempotency-Key` header and trusted `TenantContext`. The controller obtains the amount due from the tenant's finalized invoice repository rather than trusting a client-supplied balance. The host must complete and confirm any external provider operation before invoking these endpoints. Flow Core does not accept card numbers, CVVs, provider secrets, or raw payment credentials.
 
+`FinancialQueryController` exposes read-only invoice and settlement history:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/visits/{visitId}/invoice` | Retrieve the finalized invoice for a visit |
+| GET | `/api/v1/visits/{visitId}/payments?limit=25&offset=0` | Retrieve captured payment history for a visit |
+| GET | `/api/v1/payments/{paymentId}/refunds?limit=25&offset=0` | Retrieve refund history for a captured payment |
+
+Invoice reads require `invoice.read`; payment and refund history require `payment.read`. Payment and refund collections use newest-first ordering, default to 25 records, cap page size at 100, and return total/has-more pagination metadata. The SQLite adapter scopes every lookup to the trusted tenant context and returns a constrained projection of financial fields.
+
 ## Design boundaries
 
 This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, visit, invoice, payment, refund, audit, idempotency, service-catalog, staff-directory, business-hours, staff-schedule, and one-off schedule-block adapters are included as a reference. Recurring holiday rules, breaks, and resource allocation remain host responsibilities.
@@ -235,7 +245,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
 - Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
-- PHPUnit: **173 tests, 462 assertions passed** in the latest confirmed run.
+- PHPUnit: **177 tests, 475 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
@@ -244,7 +254,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No advanced booking/visit search (date, customer, or staff filters), payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
+- No advanced booking/visit search (date, customer, or staff filters), payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Read-only invoice, payment, and refund history endpoints are included. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.

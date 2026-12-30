@@ -66,8 +66,8 @@ The project is currently experimental; versions and compatibility guarantees may
 - Licensed the clean-room package under MIT; the license does not extend to the legacy deployment export.
 
 
-## Unreleased
-
 - Added tenant-scoped booking and visit collection read endpoints with status filters and bounded offset pagination.
 - Added a SQLite reference adapter for paginated resource lists and separate read-capability checks.
-- Latest confirmed test suite: 173 tests and 462 assertions on PHP 8.2, 8.3, and 8.4.
+- Added tenant-scoped finalized invoice lookup and paginated captured-payment/refund history read endpoints.
+- Added separate invoice/payment read capabilities and SQLite financial-history projections.
+- Latest confirmed test suite: 177 tests and 475 assertions on PHP 8.2, 8.3, and 8.4.
