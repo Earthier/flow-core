@@ -19,7 +19,11 @@
     }
   },
   "scripts": {
-    "test": "phpunit"
+    "test": "phpunit",
+    "demo": [
+      "@php examples/appointment-lifecycle.php",
+      "@php examples/visit-lifecycle.php"
+    ]
   },
   "config": {
     "sort-packages": true
