@@ -32,11 +32,11 @@ Flow Core is an experimental domain library, not a complete business application
 1. **Persistence integration hardening:** finish integration coverage for booking, audit, idempotency, and register-session adapters across supported PHP versions.
 2. **Concurrency and idempotency:** verify double-booking prevention, one-open-register enforcement, duplicate movement prevention, stale register-session updates, and safe retry behavior.
 3. **Application services:** payment-provider reconciliation and invoice adjustment/allocation workflows. Booking, visit, register, finalized visit invoice, payment capture, and refund command services are implemented as reference slices.
-4. **HTTP/API boundary:** authentication integration, tenant resolution, request validation, rate limits, and authorization middleware.
+4. **HTTP/API boundary:** framework adapters, request validation, rate limits, CSRF protection, secure cookies, and authorization middleware. Framework-independent credential authentication and tenant-context resolution are now present.
 5. **Business configuration:** locale, timezone, currency exponent, service catalog, staff schedules, holidays, and payment methods.
 6. **User interface:** public booking, reception, staff calendar, visit operations, cashier, and reporting.
 7. **Release hardening:** supported deployment guide, backup/restore, upgrade process, dependency scanning, security review, and clean-install tests.
 
 ## Out of scope for the current package
 
-Payment processing, CRM/messaging integrations, accounting exports, receipt rendering, production authentication, tenant isolation enforcement, and a full UI are not implemented. They should be added as replaceable adapters or host-application features rather than hard-coded into the domain core.
+Payment processing, CRM/messaging integrations, accounting exports, receipt rendering, account provisioning, password reset, MFA, HTTP session/cookie controls, complete tenant isolation enforcement, and a full UI are not implemented. They should be added as replaceable adapters or host-application features rather than hard-coded into the domain core.
