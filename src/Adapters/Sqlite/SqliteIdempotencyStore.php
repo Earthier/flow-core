@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Adapters\Sqlite;
 
-use BridgeWork\\FlowCore\\Ports\\IdempotencyStore;
-use BridgeWork\\FlowCore\\Adapters\\Pdo\\PdoTransactionManager;
-use BridgeWork\\FlowCore\\Shared\\IdempotencyKey;
+use BridgeWork\FlowCore\Ports\IdempotencyStore;
+use BridgeWork\FlowCore\Adapters\Pdo\PdoTransactionManager;
+use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use DateTimeImmutable;
 use DateTimeZone;
 use DomainException;
