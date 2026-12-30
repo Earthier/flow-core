@@ -11,14 +11,18 @@ See [CHANGELOG.md](CHANGELOG.md) for the current development history. Community 
 - PHP 8.2+
 - Composer 2
 
-## Install for development
+## Download and install for development
 
-From this directory:
+Clone the public repository:
 
 ```bash
+git clone https://github.com/Earthier/flow-core.git
+cd flow-core
 composer install
 composer test
 ```
+
+The package has not yet been published to Packagist or tagged as a stable release. Until then, applications can consume it through a Composer VCS repository or use the source checkout directly.
 
 ## Included primitives
 
