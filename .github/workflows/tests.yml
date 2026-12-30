@@ -14,6 +14,7 @@ on:
       - '.github/workflows/tests.yml'
   pull_request:
     paths:
+      - 'bin/**'
       - 'src/**'
       - 'tests/**'
       - 'adapters/**'
