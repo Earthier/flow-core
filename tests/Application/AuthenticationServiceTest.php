@@ -80,7 +80,7 @@ final class AuthenticationServiceTest extends TestCase
         self::assertNull($this->authentication->authenticate('missing@example.com', 'wrong password', $this->now));
         self::assertNull($this->authentication->authenticate('not-an-email', 'wrong password', $this->now));
 
-        $this->database->exec("UPDATE users SET active = 0 WHERE id = 'user-a'");
+        self::assertTrue($this->users->setActive('user-a', false));
         self::assertNull($this->authentication->authenticate('owner@example.com', 'correct horse battery staple', $this->now));
     }
 
@@ -108,6 +108,17 @@ final class AuthenticationServiceTest extends TestCase
         self::assertTrue($this->authentication->revoke($issued->token, $this->now->modify('+1 minute')));
         self::assertNull($this->authentication->resolveTenantContext($issued->token, 'tenant-a', $this->now->modify('+2 minutes')));
         self::assertFalse($this->authentication->revoke($issued->token, $this->now->modify('+2 minutes')));
+    }
+
+
+    public function testPasswordHashCanBeRotatedWithoutStoringPlaintext(): void
+    {
+        $newHash = password_hash('new secure password', PASSWORD_DEFAULT);
+        self::assertIsString($newHash);
+        self::assertTrue($this->users->updatePasswordHash('user-a', $newHash));
+        self::assertNull($this->authentication->authenticate('owner@example.com', 'correct horse battery staple', $this->now));
+        self::assertNotNull($this->authentication->authenticate('owner@example.com', 'new secure password', $this->now));
+        self::assertSame($newHash, $this->database->query("SELECT password_hash FROM users WHERE id = 'user-a'")->fetchColumn());
     }
 
     public function testSessionCannotBeRevokedByUpdatingItsTokenOrExpiry(): void
