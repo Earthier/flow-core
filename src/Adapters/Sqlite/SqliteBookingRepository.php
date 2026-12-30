@@ -8,6 +8,7 @@ use BridgeWork\FlowCore\Booking\Appointment;
 use BridgeWork\FlowCore\Booking\BookingStatus;
 use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Ports\BookingRepository;
+use BridgeWork\FlowCore\Ports\ConcurrencyException;
 use BridgeWork\FlowCore\Shared\Money;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -23,15 +24,11 @@ final class SqliteBookingRepository implements BookingRepository
     public function findForTenant(string $tenantId, string $appointmentId): ?Appointment
     {
         $statement = $this->connection->prepare(
-            'SELECT id, customer_id, service_id, staff_id, starts_at, ends_at, price_minor, currency, status
+            'SELECT id, customer_id, service_id, staff_id, starts_at, ends_at, price_minor, currency, status, version
              FROM appointments
              WHERE tenant_id = :tenant_id AND id = :appointment_id'
         );
-        $statement->execute([
-            'tenant_id' => $tenantId,
-            'appointment_id' => $appointmentId,
-        ]);
-
+        $statement->execute(['tenant_id' => $tenantId, 'appointment_id' => $appointmentId]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
 
         return $row === false ? null : $this->hydrate($row);
@@ -43,7 +40,7 @@ final class SqliteBookingRepository implements BookingRepository
         TimeRange $requestedTime,
         ?string $excludeAppointmentId = null,
     ): array {
-        $sql = "SELECT id, customer_id, service_id, staff_id, starts_at, ends_at, price_minor, currency, status
+        $sql = "SELECT id, customer_id, service_id, staff_id, starts_at, ends_at, price_minor, currency, status, version
                 FROM appointments
                 WHERE tenant_id = :tenant_id
                   AND staff_id = :staff_id
@@ -75,34 +72,20 @@ final class SqliteBookingRepository implements BookingRepository
         return $appointments;
     }
 
-    public function saveForTenant(string $tenantId, Appointment $appointment): void
+    public function saveForTenant(string $tenantId, Appointment $appointment): Appointment
     {
         if (trim($tenantId) === '') {
             throw new RuntimeException('A tenant ID is required to persist an appointment.');
         }
 
-        $statement = $this->connection->prepare(
-            'INSERT INTO appointments
-             (tenant_id, id, customer_id, service_id, staff_id, starts_at, ends_at,
-              price_minor, currency, status, created_at, updated_at)
-             VALUES
-             (:tenant_id, :id, :customer_id, :service_id, :staff_id, :starts_at, :ends_at,
-              :price_minor, :currency, :status, :created_at, :updated_at)
-             ON CONFLICT (tenant_id, id) DO UPDATE SET
-                customer_id = excluded.customer_id,
-                service_id = excluded.service_id,
-                staff_id = excluded.staff_id,
-                starts_at = excluded.starts_at,
-                ends_at = excluded.ends_at,
-                price_minor = excluded.price_minor,
-                currency = excluded.currency,
-                status = excluded.status,
-                version = appointments.version + 1,
-                updated_at = excluded.updated_at'
+        $find = $this->connection->prepare(
+            'SELECT version FROM appointments WHERE tenant_id = :tenant_id AND id = :appointment_id'
         );
+        $find->execute(['tenant_id' => $tenantId, 'appointment_id' => $appointment->id]);
+        $storedVersion = $find->fetchColumn();
 
         $now = self::toMicroseconds(new DateTimeImmutable('now', new DateTimeZone('UTC')));
-        $statement->execute([
+        $parameters = [
             'tenant_id' => $tenantId,
             'id' => $appointment->id,
             'customer_id' => $appointment->customerId,
@@ -113,9 +96,52 @@ final class SqliteBookingRepository implements BookingRepository
             'price_minor' => $appointment->quotedPrice->minor,
             'currency' => $appointment->quotedPrice->currency,
             'status' => $appointment->status->value,
-            'created_at' => $now,
             'updated_at' => $now,
-        ]);
+        ];
+
+        if ($storedVersion === false) {
+            if ($appointment->version !== 1) {
+                throw new ConcurrencyException('A new appointment must start at version 1.');
+            }
+            $insert = $this->connection->prepare(
+                'INSERT INTO appointments
+                 (tenant_id, id, customer_id, service_id, staff_id, starts_at, ends_at,
+                  price_minor, currency, status, version, created_at, updated_at)
+                 VALUES
+                 (:tenant_id, :id, :customer_id, :service_id, :staff_id, :starts_at, :ends_at,
+                  :price_minor, :currency, :status, 1, :updated_at, :updated_at)'
+            );
+            $insert->execute($parameters);
+
+            return $appointment->withVersion(1);
+        }
+
+        if ((int) $storedVersion !== $appointment->version) {
+            throw new ConcurrencyException('Appointment was changed by another operation; reload before saving.');
+        }
+
+        $update = $this->connection->prepare(
+            'UPDATE appointments
+             SET customer_id = :customer_id,
+                 service_id = :service_id,
+                 staff_id = :staff_id,
+                 starts_at = :starts_at,
+                 ends_at = :ends_at,
+                 price_minor = :price_minor,
+                 currency = :currency,
+                 status = :status,
+                 version = version + 1,
+                 updated_at = :updated_at
+             WHERE tenant_id = :tenant_id AND id = :id AND version = :version'
+        );
+        $parameters['version'] = $appointment->version;
+        $update->execute($parameters);
+
+        if ($update->rowCount() !== 1) {
+            throw new ConcurrencyException('Appointment changed during save; reload before retrying.');
+        }
+
+        return $appointment->withVersion($appointment->version + 1);
     }
 
     /** @param array<string, mixed> $row */
@@ -132,6 +158,7 @@ final class SqliteBookingRepository implements BookingRepository
             ),
             quotedPrice: new Money((int) $row['price_minor'], (string) $row['currency']),
             status: BookingStatus::from((string) $row['status']),
+            version: (int) $row['version'],
         );
     }
 
