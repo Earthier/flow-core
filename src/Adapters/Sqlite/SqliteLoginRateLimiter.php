@@ -52,16 +52,15 @@ final class SqliteLoginRateLimiter implements LoginRateLimiter
                     THEN excluded.updated_at + :block_duration ELSE NULL END,
                 updated_at = excluded.updated_at'
         );
-        $statement->execute([
-            'key_hash' => self::keyHash($clientKey, $normalizedEmail),
-            'window_started_at' => $nowValue,
-            'updated_at' => $nowValue,
-            'window_reset' => $windowMicros,
-            'window_start_reset' => $windowMicros,
-            'window_count_reset' => $windowMicros,
-            'max_attempts' => $this->maxAttempts,
-            'block_duration' => $blockMicros,
-        ]);
+        $statement->bindValue(':key_hash', self::keyHash($clientKey, $normalizedEmail), PDO::PARAM_STR);
+        $statement->bindValue(':window_started_at', $nowValue, PDO::PARAM_INT);
+        $statement->bindValue(':updated_at', $nowValue, PDO::PARAM_INT);
+        $statement->bindValue(':window_reset', $windowMicros, PDO::PARAM_INT);
+        $statement->bindValue(':window_start_reset', $windowMicros, PDO::PARAM_INT);
+        $statement->bindValue(':window_count_reset', $windowMicros, PDO::PARAM_INT);
+        $statement->bindValue(':max_attempts', $this->maxAttempts, PDO::PARAM_INT);
+        $statement->bindValue(':block_duration', $blockMicros, PDO::PARAM_INT);
+        $statement->execute();
     }
 
     public function recordSuccess(string $clientKey, string $normalizedEmail, DateTimeImmutable $now): void
