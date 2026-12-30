@@ -6,7 +6,6 @@ namespace BridgeWork\FlowCore\Adapters\Sqlite;
 
 use BridgeWork\FlowCore\Audit\AuditEvent;
 use BridgeWork\FlowCore\Ports\AuditWriter;
-use DateTimeZone;
 use PDO;
 use RuntimeException;
 use JsonException;
