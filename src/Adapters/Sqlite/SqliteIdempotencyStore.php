@@ -33,7 +33,8 @@ final class SqliteIdempotencyStore implements IdempotencyStore
         }
 
         return $this->transactions->run(function () use ($tenantId, $key, $requestHash, $operation): mixed {
-            $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->getTimestamp() * 1_000_000;
+            $nowDate = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+            $now = ($nowDate->getTimestamp() * 1_000_000) + (int) $nowDate->format('u');
 
             $claim = $this->connection->prepare(
                 "INSERT OR IGNORE INTO idempotency_records
