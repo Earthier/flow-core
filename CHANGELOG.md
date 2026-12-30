@@ -6,6 +6,10 @@ The project is currently experimental; versions and compatibility guarantees may
 
 ## Unreleased
 
+- Added deterministic, ordered SQLite migration discovery with one transaction per unapplied migration and repeat-safe version tracking.
+- Added immutable, tenant-scoped visit invoices and database-level SQLite enforcement that cumulative captured payments cannot exceed the finalized invoice balance.
+- Updated payment capture orchestration to require a persisted invoice and verify that the supplied amount due matches its finalized total.
+
 - Added currency-safe integer-minor-unit money arithmetic and idempotency-key validation.
 - Added service definitions, weekly working schedules, staff availability, booking requests, appointment lifecycle and rescheduling rules.
 - Added visit milestone tracking with chronological event validation.
