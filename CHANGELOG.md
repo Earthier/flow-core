@@ -64,3 +64,10 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added an atomic SQLite idempotency store that records JSON-compatible results in the same transaction as the operation and verifies that it shares the transaction manager's PDO connection.
 - Added SQLite schema tests for tenant-scoped booking overlap, register-session uniqueness, movement references, and immutable audit events.
 - Licensed the clean-room package under MIT; the license does not extend to the legacy deployment export.
+
+
+## Unreleased
+
+- Added tenant-scoped booking and visit collection read endpoints with status filters and bounded offset pagination.
+- Added a SQLite reference adapter for paginated resource lists and separate read-capability checks.
+- Latest confirmed test suite: 173 tests and 462 assertions on PHP 8.2, 8.3, and 8.4.
