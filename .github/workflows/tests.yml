@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - 'bin/**'
       - 'adapters/**'
       - 'examples/**'
       - 'composer.json'
@@ -43,5 +44,5 @@ jobs:
           key: ${{ runner.os }}-php-${{ matrix.php-version }}-composer-${{ hashFiles('composer.json') }}
           restore-keys: ${{ runner.os }}-php-${{ matrix.php-version }}-composer-
       - run: composer install --no-interaction --prefer-dist --no-progress
-      - run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: find src tests bin -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: composer test
