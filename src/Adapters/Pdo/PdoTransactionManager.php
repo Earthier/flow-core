@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Adapters\\Pdo;
+namespace BridgeWork\FlowCore\Adapters\Pdo;
 
-use BridgeWork\\FlowCore\\Ports\\TransactionManager;
+use BridgeWork\FlowCore\Ports\TransactionManager;
 use PDO;
 use LogicException;
 use Throwable;
@@ -41,28 +41,38 @@ final class PdoTransactionManager implements TransactionManager
 
         try {
             $result = $operation();
+        } catch (Throwable $exception) {
+            $this->depth = $level;
+            $this->rollback($level, $savepoint);
+            throw $exception;
+        }
 
-            --$this->depth;
+        $this->depth = $level;
+        try {
             if ($level === 0) {
                 $this->connection->commit();
             } else {
                 $this->connection->exec('RELEASE SAVEPOINT ' . $savepoint);
             }
-
-            return $result;
         } catch (Throwable $exception) {
-            --$this->depth;
-
-            if ($level === 0) {
-                if ($this->connection->inTransaction()) {
-                    $this->connection->rollBack();
-                }
-            } else {
-                $this->connection->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
-                $this->connection->exec('RELEASE SAVEPOINT ' . $savepoint);
-            }
-
+            $this->rollback($level, $savepoint);
             throw $exception;
         }
+
+        return $result;
+    }
+
+    private function rollback(int $level, string $savepoint): void
+    {
+        if ($level === 0) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+            return;
+        }
+
+        $this->connection->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
+        $this->connection->exec('RELEASE SAVEPOINT ' . $savepoint);
+    }
     }
 }
