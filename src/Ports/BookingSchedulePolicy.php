@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace BridgeWork\FlowCore\Ports;
 
 use BridgeWork\FlowCore\Booking\TimeRange;
-use DomainException;
 
 interface BookingSchedulePolicy
 {
