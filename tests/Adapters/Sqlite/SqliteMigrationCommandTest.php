@@ -10,7 +10,7 @@ use RuntimeException;
 
 final class SqliteMigrationCommandTest extends TestCase
 {
-    public function testMigrationCommandAppliesSchemaOnceAndIsRepeatSafe(): void
+    public function testMigrationCommandAppliesAllSchemaMigrationsOnceAndIsRepeatSafe(): void
     {
         if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
             self::markTestSkipped('PDO SQLite driver is not installed.');
@@ -25,7 +25,12 @@ final class SqliteMigrationCommandTest extends TestCase
         }
 
         $databasePath = $directory . '/flow-core.sqlite';
-        $scriptPath = dirname(__DIR__, 3) . '/bin/migrate.php';
+        $projectRoot = dirname(__DIR__, 3);
+        $scriptPath = $projectRoot . '/bin/migrate.php';
+        $migrationPaths = glob($projectRoot . '/adapters/sqlite/migrations/*.sql') ?: [];
+        sort($migrationPaths, SORT_STRING);
+        self::assertNotEmpty($migrationPaths, 'At least one SQLite migration must exist.');
+
         $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($scriptPath);
         $environment = getenv();
         if (!is_array($environment)) {
@@ -44,7 +49,7 @@ final class SqliteMigrationCommandTest extends TestCase
 
             $database = new PDO('sqlite:' . $databasePath);
             $count = $database->query('SELECT COUNT(*) FROM flow_core_migrations')->fetchColumn();
-            self::assertSame(1, (int) $count);
+            self::assertSame(count($migrationPaths), (int) $count);
             self::assertSame(0, (int) $database->query('SELECT COUNT(*) FROM tenants')->fetchColumn());
         } finally {
             if (is_file($databasePath)) {
