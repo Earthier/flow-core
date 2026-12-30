@@ -1,0 +1,69 @@
+# Integration Contracts
+
+Flow Core is a domain library. It does not own a database connection, HTTP request, authenticated user, tenant resolver, or transaction manager. A host application must implement the interfaces in `src/Ports`.
+
+## Tenant isolation
+
+Every repository method receives a `tenantId`. Implementations must:
+
+- Resolve tenant identity from the authenticated server-side context, never trust a client-supplied tenant ID.
+- Include tenant scope in every read, update, delete, conflict lookup, and uniqueness constraint.
+- Reject writes when an aggregate does not belong to the requested tenant.
+- Never use an unscoped fallback query.
+- Add database constraints that include tenant identifiers where appropriate.
+
+The interfaces make tenant scope visible but cannot enforce correct SQL or storage behavior by themselves. Review every adapter.
+
+## Booking concurrency
+
+A safe booking command should execute the following inside one database transaction:
+
+1. Resolve the tenant and authenticated actor.
+2. Authorize the requested action.
+3. Claim the idempotency key for the tenant and request hash.
+4. Lock or otherwise serialize the relevant staff/resource calendar.
+5. Query conflicting non-terminal appointments.
+6. Re-check the requested interval against current working hours and blocked periods.
+7. Persist the appointment and audit event.
+8. Persist the idempotent response before committing.
+
+A check-then-insert sequence without a transaction, lock, or exclusion constraint can double-book under concurrent requests. The `BookingRepository` interface is deliberately not a concurrency guarantee.
+
+## Register sessions and financial records
+
+- Enforce at most one open session per tenant/register using a database constraint or equivalent atomic claim.
+- Persist immutable session versions or use optimistic locking to prevent lost updates.
+- Enforce uniqueness for movement references at the database level; the in-memory duplicate check is not enough across workers.
+- Store monetary values as integer minor units with an explicit currency code and configured currency exponent.
+- Record refunds as separate, auditable records linked to the original captured payment.
+- Never store card security codes, full card numbers, or payment-provider secrets in Flow Core records.
+- Require a reason and actor for manual adjustments and corrections.
+- Keep an immutable audit trail for open, movement, refund, adjustment, and closeout actions.
+
+Flow Core does not execute refunds or move money. A payment adapter must confirm provider outcomes and reconcile asynchronous webhooks before the host marks a refund complete.
+
+## Idempotency
+
+An `IdempotencyStore` implementation must be tenant-scoped and atomic. The same tenant/key/request hash should return the previously committed result. Reusing a key with a different request hash should return a conflict. Define expiration and retention rules, and do not silently discard an in-progress operation.
+
+## Audit events
+
+Audit metadata accepts scalar values only and should not contain customer PII, credentials, payment credentials, or message bodies. Store actor and tenant identifiers from trusted server-side context. Audit storage should be append-only for application roles.
+
+## Transactions and error handling
+
+The `TransactionManager` callback must either commit all related writes or roll them all back. Do not swallow exceptions that should abort the operation. If the host uses an external provider, use an outbox/reconciliation design rather than pretending the provider call and database write share one transaction.
+
+## Minimum adapter tests
+
+Before production use, test:
+
+- Cross-tenant reads and writes are denied.
+- Concurrent booking requests cannot reserve the same staff/resource interval.
+- Concurrent requests with the same idempotency key execute once.
+- Reuse of an idempotency key with a different payload is rejected.
+- Concurrent register opens cannot create two active sessions.
+- Duplicate cash movement references are rejected at persistence level.
+- Refund totals cannot exceed captured payment totals under concurrent requests.
+- Audit entries are appended for all financial state changes.
+- Transaction failures leave no partial booking, register, refund, or audit writes.
