@@ -18,12 +18,16 @@ final readonly class Appointment
         public TimeRange $scheduledTime,
         public Money $quotedPrice,
         public BookingStatus $status = BookingStatus::Pending,
+        public int $version = 1,
     ) {
         if (trim($id) === '' || trim($customerId) === '' || trim($serviceId) === '') {
             throw new InvalidArgumentException('Appointment, customer, and service IDs are required.');
         }
         if ($staffId !== null && trim($staffId) === '') {
             throw new InvalidArgumentException('Staff ID must be null or non-empty.');
+        }
+        if ($version < 1) {
+            throw new InvalidArgumentException('Appointment version must be positive.');
         }
         if ($quotedPrice->isNegative()) {
             throw new InvalidArgumentException('Appointment price cannot be negative.');
@@ -54,6 +58,7 @@ final readonly class Appointment
             $this->scheduledTime,
             $this->quotedPrice,
             $next,
+            $this->version,
         );
     }
 
@@ -76,6 +81,21 @@ final readonly class Appointment
             $newTime,
             $this->quotedPrice,
             $this->status,
+            $this->version,
+        );
+    }
+
+    public function withVersion(int $version): self
+    {
+        return new self(
+            $this->id,
+            $this->customerId,
+            $this->serviceId,
+            $this->staffId,
+            $this->scheduledTime,
+            $this->quotedPrice,
+            $this->status,
+            $version
         );
     }
 
