@@ -6,6 +6,9 @@ The project is currently experimental; versions and compatibility guarantees may
 
 ## Unreleased
 
+- Added an atomic SQLite login rate limiter with configurable failure windows and lockout duration; it stores only a SHA-256 digest of the trusted client/email pair.
+- Added rate-limit tests for lockout, retry delay, success reset, independent client/email keys, and storage privacy.
+
 - Added framework-neutral authentication HTTP request/response values and login, tenant-context, and logout endpoints with bounded request bodies, no-store responses, and a required host-supplied login rate limiter.
 - Added HTTP controller tests for login, tenant context, logout, rate limiting, malformed requests, and route/method handling.
 
