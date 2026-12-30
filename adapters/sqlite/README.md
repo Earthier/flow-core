@@ -12,6 +12,7 @@ This directory contains an initial SQLite schema for community adapters.
 - Movement inserts require an open register session and matching currency; movement rows are immutable.
 - Append-only audit rows through SQLite triggers.
 - SHA-256-only authentication token storage, unique session hashes, and database-enforced session immutability except one-way revocation.
+- SQLite login rate-limit state keyed by a SHA-256 digest of the trusted client/email pair, with atomic failure-window updates and temporary lockout.
 - Append-only visit invoices, captured payments, and refunds, with database triggers preventing cumulative payments above the finalized visit invoice and cumulative refunds above the captured payment amount.
 - UTC Unix-microsecond timestamps and integer currency minor units.
 
