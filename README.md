@@ -229,6 +229,8 @@ Payment commands require a valid `Idempotency-Key` header and trusted `TenantCon
 
 Invoice reads require `invoice.read`; payment and refund history require `payment.read`. Payment and refund collections use newest-first ordering, default to 25 records, cap page size at 100, and return total/has-more pagination metadata. The SQLite adapter scopes every lookup to the trusted tenant context and returns a constrained projection of financial fields.
 
+Register session reporting is available through `RegisterSessionReportController` at `GET /api/v1/reports/register-sessions?from=...&to=...&limit=25&offset=0`. It uses the trusted tenant context and the `report.read` capability, requires RFC 3339 timestamps with explicit timezones, normalizes the range to UTC, and limits each report to 31 days and 100 sessions per page. Results include opening float, expected and counted balances, variance (counted minus expected; null while open), and movement totals by type. Currency is kept per session; the report never combines different currencies. Sessions are selected by opening time using an inclusive start and exclusive end.
+
 ## Design boundaries
 
 This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, visit, invoice, payment, refund, audit, idempotency, service-catalog, staff-directory, business-hours, staff-schedule, and one-off schedule-block adapters are included as a reference. Recurring holiday rules, breaks, and resource allocation remain host responsibilities.
