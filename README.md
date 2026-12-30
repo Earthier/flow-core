@@ -75,7 +75,7 @@ Runnable examples are available in [`examples/`](examples/README.md) for appoint
 
 ## Application integration ports
 
-The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints. The repository, idempotency, and audit interfaces still need concrete implementations.
+The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The repository, idempotency, and audit interfaces still need concrete implementations.
 
 See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
