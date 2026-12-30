@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Adapters\Sqlite;
 
-use BridgeWork\\FlowCore\\Audit\\AuditEvent;
-use BridgeWork\\FlowCore\\Ports\\AuditWriter;
+use BridgeWork\FlowCore\Audit\AuditEvent;
+use BridgeWork\FlowCore\Ports\AuditWriter;
 use DateTimeZone;
 use PDO;
 use RuntimeException;
