@@ -73,6 +73,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - A framework-neutral booking command HTTP controller for creation, status transitions, and rescheduling with required idempotency keys.
 - A framework-neutral visit HTTP controller for opening visits from checked-in appointments and recording visit lifecycle transitions.
 - A framework-neutral visit-invoice HTTP controller for finalizing a host-calculated invoice total after service completion.
+- Tenant-scoped read-only booking and visit lookup endpoints with separate `booking.read` and `visit.read` capabilities.
 - A framework-neutral register-session HTTP controller for opening tills, recording movements, and closing sessions with counted cash.
 - A framework-neutral payment HTTP controller for recording externally confirmed captures and refunds against finalized visit invoices.
 - Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
@@ -159,6 +160,15 @@ The configured `CapabilityPolicy` must grant `service.read`, `service.manage`, `
 | PUT | `/api/v1/bookings/{appointmentId}/reschedule` | Reschedule while preserving appointment duration |
 
 Every booking command requires a valid `Idempotency-Key` header. The controller requires a trusted `TenantContext`, and the host must configure the booking repository, service catalog, schedule policy, idempotency store, and audit writer with the transaction behavior required by `BookingService`.
+
+`ResourceQueryController` exposes read-only lookup endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/bookings/{appointmentId}` | Retrieve one booking in the active tenant |
+| GET | `/api/v1/visits/{visitId}` | Retrieve one visit in the active tenant |
+
+The host must grant `booking.read` and `visit.read` separately. Unknown or cross-tenant IDs return the same not-found response.
 
 `VisitInvoiceController` exposes invoice finalization:
 
