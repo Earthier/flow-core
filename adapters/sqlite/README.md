@@ -4,8 +4,8 @@ This directory contains an initial SQLite schema for community adapters.
 
 ## Scope
 
-- Tenant-scoped appointment, register-session, movement, idempotency, and audit tables.
-- A tenant-scoped PDO booking repository with microsecond-precision time round-tripping and conflict queries.
+- Tenant-scoped appointment, visit, register-session, movement, idempotency, and audit tables.
+- Tenant-scoped SQLite repositories for bookings, visits, and register sessions, with microsecond-precision timestamp handling and optimistic version checks.
 - Database-level prevention of overlapping active appointments for an assigned staff member.
 - One open register session per tenant/register.
 - Unique movement references per tenant/session.
@@ -13,7 +13,7 @@ This directory contains an initial SQLite schema for community adapters.
 - Append-only audit rows through SQLite triggers.
 - UTC Unix-microsecond timestamps and integer currency minor units.
 
-The migration is intentionally database-specific. It is not automatically applied by Flow Core and is not yet a complete repository implementation.
+The migration is intentionally database-specific. The included CLI command applies it once and records the migration version. This remains a reference adapter, not a complete production persistence layer.
 
 ## Apply
 
@@ -36,7 +36,7 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 
 ## Important limitations
 
-- The SQLite booking, idempotency, audit, and cash-register session repositories are implemented, alongside the PDO transaction manager. Register-session saves return the new version; callers must retain it and reload on concurrency conflicts.
+- The SQLite booking, visit, idempotency, audit, and cash-register session repositories are implemented, alongside the PDO transaction manager. Booking, visit, and register-session saves return the new version; callers must retain it and reload on concurrency conflicts.
 - The appointment triggers protect staff-assigned overlaps, but do not allocate unassigned bookings or other shared resources.
 - A host must still authorize every operation and derive tenant IDs from trusted server-side identity.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
