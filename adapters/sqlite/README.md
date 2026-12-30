@@ -5,12 +5,13 @@ This directory contains an initial SQLite schema for community adapters.
 ## Scope
 
 - Tenant-scoped appointment, register-session, movement, idempotency, and audit tables.
+- A tenant-scoped PDO booking repository with microsecond-precision time round-tripping and conflict queries.
 - Database-level prevention of overlapping active appointments for an assigned staff member.
 - One open register session per tenant/register.
 - Unique movement references per tenant/session.
 - Movement inserts require an open register session and matching currency; movement rows are immutable.
 - Append-only audit rows through SQLite triggers.
-- UTC Unix-second timestamps and integer currency minor units.
+- UTC Unix-microsecond timestamps and integer currency minor units.
 
 The migration is intentionally database-specific. It is not automatically applied by Flow Core and is not yet a complete repository implementation.
 
@@ -26,7 +27,7 @@ Ensure the connection enables foreign-key enforcement. The migration also enable
 
 ## Important limitations
 
-- There are no SQLite implementations yet for `BookingRepository`, `CashRegisterSessionRepository`, `IdempotencyStore`, or `AuditWriter`.
+- The SQLite `BookingRepository` and PDO transaction manager are implemented. `CashRegisterSessionRepository`, `IdempotencyStore`, and `AuditWriter` adapters are still outstanding.
 - The appointment triggers protect staff-assigned overlaps, but do not allocate unassigned bookings or other shared resources.
 - A host must still authorize every operation and derive tenant IDs from trusted server-side identity.
 - SQLite serializes writes; production throughput and lock behavior must be tested for the target workload.
