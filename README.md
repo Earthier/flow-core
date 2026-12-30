@@ -21,7 +21,10 @@ git clone https://github.com/Earthier/flow-core.git
 cd flow-core
 composer install
 composer test
+composer demo
 ```
+
+`composer demo` runs the included appointment and visit lifecycle examples. They demonstrate in-memory domain behavior and do not start a web server or create a complete application. See [Runnable examples](examples/README.md).
 
 The package has not yet been published to Packagist or tagged as a stable release. Until then, applications can consume it through a Composer VCS repository:
 
@@ -48,8 +51,8 @@ The reference migration can be applied with the included CLI command. Set `FLOW_
 PowerShell:
 
 ```powershell
-$env:FLOW_CORE_DB = ".\\var\\flow-core.sqlite"
-php .\\bin\\migrate.php
+$env:FLOW_CORE_DB = ".\var\flow-core.sqlite"
+php .\bin\migrate.php
 ```
 
 Linux/macOS:
@@ -260,7 +263,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No advanced booking/visit search (date, customer, or staff filters), payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Read-only invoice, payment, and refund history endpoints are included. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
+- No advanced booking/visit search (date, customer, or staff filters), payment reconciliation, user interface, installer, or complete application. Daily financial and register-session reporting HTTP endpoints are included. Read-only invoice, payment, and refund history endpoints are included. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
