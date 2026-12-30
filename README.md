@@ -81,7 +81,7 @@ See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
 ## Design boundaries
 
-This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, persistence, tenant scoping, authorization actor resolution, audit storage, and integrations.
+This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, audit, and idempotency adapters are included as a reference.
 
 The booking request and appointment objects validate domain state; they do not reserve a slot. A production application must perform availability checks and reservation writes atomically in its persistence layer to prevent double booking. Register-session objects are immutable in-memory aggregates; the host must persist each version transactionally and enforce unique references across concurrent requests.
 
@@ -107,7 +107,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No HTTP API, user interface, installer, or complete persistence layer. An initial SQLite schema and PDO transaction manager are included, but register repositories, idempotency storage, and audit-writer adapters are not yet implemented.
+- No HTTP API, user interface, installer, or complete persistence layer. An initial SQLite schema and PDO transaction manager are included, but the cash-register session repository is not yet implemented.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
 - The SQLite booking repository uses the overlap constraints, but a complete application command must still combine authorization, idempotency, availability checks, persistence, and audit writes in one transaction.
 - No payment gateway or card processing.
