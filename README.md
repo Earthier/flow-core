@@ -141,13 +141,13 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Verification status
 
-- PHP 8.4 syntax checks passed for the 29 domain source files in the package, using a local verification mirror of the committed source.
-- 42 focused manual runtime assertions have passed across the earlier and current verification runs, covering money arithmetic, idempotency, booking lifecycle and availability, timezone handling, staff schedules, appointment transitions, cashier settlement, register movements and closeout, refund bounds, permissions, and audit metadata.
-- The PHPUnit suite, including new PDO transaction and SQLite schema constraint tests, is committed but has not been executed. Composer/PHPUnit was unavailable in the preparation environment. GitHub Actions has run the suite on PHP 8.2, 8.3, and 8.4. A passing run has been observed for the persistence foundation; later changes are being rechecked before a stable status is claimed.
-- Composer metadata parsed as valid JSON and the GitHub Actions workflow YAML parsed successfully.
-- Both included CLI examples executed successfully against the local verification mirror.
-- A package-only scan of all 67 tracked files found no client brand references, private keys, credential assignments, private-network endpoints, or deployment-specific domains. A test uses a synthetic `.test` email placeholder.
-- These manual checks do not replace PHPUnit, integration tests, database concurrency tests, or independent security review.
+- GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
+- PHPUnit: **103 tests, 196 assertions passed** in the latest confirmed run.
+- CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
+- The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
+- Composer metadata and the GitHub Actions workflow were validated.
+- The earlier CLI examples passed local verification. The new migration command is syntax-checked in CI; a clean-install execution test remains outstanding.
+- Passing tests do not replace production concurrency testing, an independent security review, or deployment-specific validation.
 
 ## Important limitations
 
