@@ -75,7 +75,7 @@ Runnable examples are available in [`examples/`](examples/README.md) for appoint
 
 ## Application integration ports
 
-The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. These are interfaces, not working database adapters. Implementations must enforce tenant ownership in every query and write, use database-level uniqueness for open register sessions and idempotency keys, and use transactions or optimistic locking for concurrent updates.
+The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints. The repository, idempotency, and audit interfaces still need concrete implementations.
 
 See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
@@ -91,6 +91,10 @@ Availability treats `bufferSeconds` as additional occupied time after the servic
 
 Amounts are integer minor units. Currency exponent rules must be applied by the host application; the package does not assume every currency has two decimal places.
 
+## Persistence starter
+
+A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover commit, rollback, and nested rollback behavior; they remain unexecuted until the repository CI run is available.
+
 ## Verification status
 
 - PHP 8.4 syntax checks passed for the 29 domain source files in the package, using a local verification mirror of the committed source.
@@ -103,11 +107,11 @@ Amounts are integer minor units. Currency exponent rules must be applied by the 
 
 ## Important limitations
 
-- No HTTP API, user interface, installer, database schema, migrations, or concrete persistence adapters. Only integration interfaces are included.
+- No HTTP API, user interface, installer, or complete persistence layer. An initial SQLite schema and PDO transaction manager are included, but booking/register repositories, idempotency storage, and audit-writer adapters are not yet implemented.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
-- No booking reservation transaction or concurrency-safe storage implementation.
+- The SQLite schema blocks overlapping staff bookings, but no repository/command adapter yet uses it to implement a complete booking reservation transaction.
 - No payment gateway or card processing.
-- No database ledger, payment-provider integration, refund execution workflow, receipt renderer, or register-session persistence. Refund validation is domain-only.
+- No payment ledger, payment-provider integration, refund execution workflow, receipt renderer, or register-session repository. Register-session tables exist in the SQLite reference schema, but persistence behavior is not implemented.
 - No multi-tenant data isolation implementation; host integration must enforce it.
 - No production security certification.
 
