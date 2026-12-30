@@ -21,6 +21,8 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added register application commands with deny-by-default capability checks, idempotent retries, and append-only audit events.
 - Added appointment optimistic version checks and booking application commands for creation, status transitions, and rescheduling.
 - Added a required host schedule-policy port so booking commands validate working hours, staff schedules, holidays, breaks, and blocked periods before persistence.
+- Added tenant-scoped SQLite visit persistence with chronological lifecycle milestones and optimistic version checks.
+- Added visit application commands for front-desk opening, lifecycle transitions, idempotent retries, authorization, and audit events.
 - Added an atomic SQLite idempotency store that records JSON-compatible results in the same transaction as the operation and verifies that it shares the transaction manager's PDO connection.
 - Added SQLite schema tests for tenant-scoped booking overlap, register-session uniqueness, movement references, and immutable audit events.
 - Licensed the clean-room package under MIT; the license does not extend to the legacy deployment export.
