@@ -19,6 +19,7 @@ use BridgeWork\FlowCore\Booking\Appointment;
 use BridgeWork\FlowCore\Booking\BookingStatus;
 use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Cashier\CashRegisterSession;
+use BridgeWork\FlowCore\Cashier\CapturedPayment;
 use BridgeWork\FlowCore\Cashier\PaymentMethod;
 use BridgeWork\FlowCore\Cashier\Refund;
 use BridgeWork\FlowCore\Cashier\VisitInvoice;
@@ -267,6 +268,49 @@ final class PaymentServiceTest extends TestCase
             'tenant-a', 'cashier-a', 'cashier', 'refund-denied', 'missing-payment',
             new Money(100, 'EGP'), 'Not authorized',
             new DateTimeImmutable('2026-12-30T10:00:00Z'), IdempotencyKey::fromString('payment:refund:denied')
+        );
+    }
+
+    public function testRejectsAmountDueThatDoesNotMatchFinalizedInvoice(): void
+    {
+        $this->expectException(DomainException::class);
+        $this->service->capture(
+            'tenant-a',
+            'cashier-a',
+            'cashier',
+            'payment-mismatched-invoice',
+            'visit-a',
+            'payment-mismatched-invoice-ref',
+            new Money(9000, 'EGP'),
+            new Money(9000, 'EGP'),
+            PaymentMethod::Card,
+            new DateTimeImmutable('2026-12-30T09:40:00Z'),
+            IdempotencyKey::fromString('payment:capture:mismatched-invoice')
+        );
+    }
+
+    public function testDatabaseRejectsPaymentAboveFinalizedInvoiceBalance(): void
+    {
+        $this->expectException(PDOException::class);
+        $this->payments->saveForTenant(
+            'tenant-a',
+            new CapturedPayment(
+                'payment-over-invoice',
+                'visit-a',
+                'payment-over-invoice-ref',
+                new Money(10001, 'EGP'),
+                PaymentMethod::Card,
+                new DateTimeImmutable('2026-12-30T09:40:00Z'),
+                'cashier-a'
+            )
+        );
+    }
+
+    public function testFinalizedInvoiceCannotBeUpdatedOrDeleted(): void
+    {
+        $this->expectException(PDOException::class);
+        $this->database->exec(
+            "UPDATE visit_invoices SET amount_due_minor = 12000 WHERE tenant_id = 'tenant-a' AND visit_id = 'visit-a'"
         );
     }
 }
