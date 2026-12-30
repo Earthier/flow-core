@@ -75,7 +75,7 @@ final class SqliteSchemaTest extends TestCase
         $insert->execute(['id' => 'movement-b']);
     }
 
-    public function testAuditEventsCannotBeUpdatedOrDeleted(): void
+    public function testAuditEventsCannotBeDeleted(): void
     {
         $this->database->exec(
             "INSERT INTO audit_events
@@ -89,6 +89,19 @@ final class SqliteSchemaTest extends TestCase
         } catch (PDOException) {
             self::assertSame(1, (int) $this->database->query('SELECT COUNT(*) FROM audit_events')->fetchColumn());
         }
+    }
+
+
+    public function testAuditEventsCannotBeUpdated(): void
+    {
+        $this->database->exec(
+            "INSERT INTO audit_events
+             (tenant_id, id, actor_id, event_type, subject_type, subject_id, occurred_at)
+             VALUES ('tenant-a', 'event-update', 'actor', 'created', 'booking', 'booking-a', 1)"
+        );
+
+        $this->expectException(PDOException::class);
+        $this->database->exec("UPDATE audit_events SET event_type = 'changed' WHERE id = 'event-update'");
     }
 
     private function insertAppointment(
