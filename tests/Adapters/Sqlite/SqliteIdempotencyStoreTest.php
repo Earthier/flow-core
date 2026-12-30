@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Tests\Adapters\Sqlite;
 
-use BridgeWork\\FlowCore\\Adapters\\Pdo\\PdoTransactionManager;
-use BridgeWork\\FlowCore\\Adapters\\Sqlite\\SqliteIdempotencyStore;
-use BridgeWork\\FlowCore\\Shared\\IdempotencyKey;
+use BridgeWork\FlowCore\Adapters\Pdo\PdoTransactionManager;
+use BridgeWork\FlowCore\Adapters\Sqlite\SqliteIdempotencyStore;
+use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use DateTimeImmutable;
 use DomainException;
 use PDO;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 final class SqliteIdempotencyStoreTest extends TestCase
