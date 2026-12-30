@@ -144,6 +144,10 @@ final class SqliteBookingRepository implements BookingRepository
     {
         $seconds = intdiv($value, 1_000_000);
         $microseconds = $value % 1_000_000;
+        if ($microseconds < 0) {
+            --$seconds;
+            $microseconds += 1_000_000;
+        }
         $dateTime = DateTimeImmutable::createFromFormat(
             'U.u',
             sprintf('%d.%06d', $seconds, $microseconds),
