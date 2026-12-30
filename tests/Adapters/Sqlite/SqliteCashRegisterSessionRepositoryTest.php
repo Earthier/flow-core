@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BridgeWork\FlowCore\Tests\Adapters\Sqlite;
 
-use BridgeWork\FlowCore\Adapters\Pdo\ConcurrencyException;
+use BridgeWork\FlowCore\Ports\ConcurrencyException;
 use BridgeWork\FlowCore\Adapters\Pdo\PdoTransactionManager;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteCashRegisterSessionRepository;
 use BridgeWork\FlowCore\Cashier\CashMovementType;
