@@ -18,7 +18,7 @@ interface CashRegisterSessionRepository
      * current version as the optimistic-lock precondition. Returns the saved
      * aggregate with its incremented version.
      *
-     * @throws \\BridgeWork\\FlowCore\\Adapters\\Pdo\\ConcurrencyException
+     * @throws \BridgeWork\FlowCore\Ports\ConcurrencyException
      */
     public function saveForTenant(string $tenantId, CashRegisterSession $session): CashRegisterSession;
 }
