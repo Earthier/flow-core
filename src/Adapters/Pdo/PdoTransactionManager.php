@@ -23,6 +23,11 @@ final class PdoTransactionManager implements TransactionManager
     {
     }
 
+    public function connection(): PDO
+    {
+        return $this->connection;
+    }
+
     public function run(callable $operation): mixed
     {
         $level = $this->depth;
