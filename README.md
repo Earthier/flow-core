@@ -153,7 +153,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - No HTTP API, user interface, installer, or complete application. An initial SQLite schema and PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
-- The SQLite booking repository uses the overlap constraints, but a complete application command must still combine authorization, idempotency, availability checks, persistence, and audit writes in one transaction.
+- `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing.
 - No payment ledger, payment-provider integration, refund execution workflow, or receipt renderer.
 - No multi-tenant data isolation implementation; host integration must enforce it.
@@ -165,4 +165,4 @@ See [NOTICE.md](NOTICE.md) for the package's third-party dependency and source-s
 
 ## License
 
-Flow Core is licensed under the [MIT License](LICENSE). This license applies only to the clean-room files inside `packages/flow-core`; it does not license the parent repository, the Easy!Appointments-based deployment export, client-specific implementation, or any other third-party material. See [NOTICE.md](NOTICE.md) before reusing this package alongside other components.
+Flow Core is licensed under the [MIT License](LICENSE). This license applies only to the clean-room files in this public repository; it does not license the original private repository, the Easy!Appointments-based deployment export, client-specific implementation, or any other third-party material. See [NOTICE.md](NOTICE.md) before reusing this package alongside other components.
