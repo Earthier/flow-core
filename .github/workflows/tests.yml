@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - 'adapters/**'
       - 'examples/**'
       - 'composer.json'
       - 'phpunit.xml'
