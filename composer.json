@@ -32,5 +32,8 @@
     "domain",
     "php",
     "service-business"
-  ]
+  ],
+  "suggest": {
+    "ext-pdo_sqlite": "Required only for the SQLite reference adapters and their integration tests."
+  }
 }
