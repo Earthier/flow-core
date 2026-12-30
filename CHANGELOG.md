@@ -5,6 +5,7 @@ All notable changes to Flow Core are documented here.
 The project is currently experimental; versions and compatibility guarantees may change before a stable release.
 
 ## Unreleased
+- Added tenant-scoped cashier register-session reporting with bounded pagination, opening/expected/counted balances, closeout variance, and cash movement breakdowns by type. Open sessions report a null counted balance and variance; currencies remain separate.
 
 - Added tenant-scoped service catalog and staff directory repository ports with SQLite reference implementations.
 - Added persisted tenant business hours and staff weekly schedules, including timezone and recurring-window round trips.
