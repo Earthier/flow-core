@@ -23,7 +23,11 @@ final readonly class Visit
         public ?DateTimeImmutable $awaitingPaymentAt,
         public ?DateTimeImmutable $completedAt,
         public ?DateTimeImmutable $voidedAt,
+        public int $version,
     ) {
+        if ($version < 1) {
+            throw new InvalidArgumentException('Visit version must be positive.');
+        }
     }
 
     public static function fromAppointment(
@@ -49,6 +53,73 @@ final readonly class Visit
             null,
             null,
             null,
+            1,
+        );
+    }
+
+    public static function reconstitute(
+        string $id,
+        string $appointmentId,
+        string $customerId,
+        VisitStatus $status,
+        DateTimeImmutable $checkedInAt,
+        ?DateTimeImmutable $serviceStartedAt,
+        ?DateTimeImmutable $serviceCompletedAt,
+        ?DateTimeImmutable $awaitingPaymentAt,
+        ?DateTimeImmutable $completedAt,
+        ?DateTimeImmutable $voidedAt,
+        int $version,
+    ): self {
+        foreach ([$id, $appointmentId, $customerId] as $identifier) {
+            if (trim($identifier) === '') {
+                throw new InvalidArgumentException('Persisted visit identifiers cannot be blank.');
+            }
+        }
+
+        $timeline = array_values(array_filter([
+            $checkedInAt,
+            $serviceStartedAt,
+            $serviceCompletedAt,
+            $awaitingPaymentAt,
+            $completedAt,
+            $voidedAt,
+        ], static fn (?DateTimeImmutable $date): bool => $date !== null));
+
+        for ($index = 1, $count = count($timeline); $index < $count; ++$index) {
+            if ($timeline[$index] < $timeline[$index - 1]) {
+                throw new InvalidArgumentException('Persisted visit timestamps must be chronological.');
+            }
+        }
+
+        return new self(
+            $id,
+            $appointmentId,
+            $customerId,
+            $status,
+            $checkedInAt,
+            $serviceStartedAt,
+            $serviceCompletedAt,
+            $awaitingPaymentAt,
+            $completedAt,
+            $voidedAt,
+            $version
+        );
+    }
+
+    public function withVersion(int $version): self
+    {
+        return self::reconstitute(
+            $this->id,
+            $this->appointmentId,
+            $this->customerId,
+            $this->status,
+            $this->checkedInAt,
+            $this->serviceStartedAt,
+            $this->serviceCompletedAt,
+            $this->awaitingPaymentAt,
+            $this->completedAt,
+            $this->voidedAt,
+            $version
         );
     }
 
@@ -78,6 +149,7 @@ final readonly class Visit
             $next === VisitStatus::AwaitingPayment ? $occurredAt : $this->awaitingPaymentAt,
             $next === VisitStatus::Completed ? $occurredAt : $this->completedAt,
             $next === VisitStatus::Voided ? $occurredAt : $this->voidedAt,
+            $this->version,
         );
     }
 }
