@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Adapters\Sqlite;
 
-use BridgeWork\\FlowCore\\Booking\\Appointment;
-use BridgeWork\\FlowCore\\Booking\\BookingStatus;
-use BridgeWork\\FlowCore\\Booking\\TimeRange;
-use BridgeWork\\FlowCore\\Ports\\BookingRepository;
-use BridgeWork\\FlowCore\\Shared\\Money;
+use BridgeWork\FlowCore\Booking\Appointment;
+use BridgeWork\FlowCore\Booking\BookingStatus;
+use BridgeWork\FlowCore\Booking\TimeRange;
+use BridgeWork\FlowCore\Ports\BookingRepository;
+use BridgeWork\FlowCore\Shared\Money;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;
