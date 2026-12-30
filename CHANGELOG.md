@@ -12,6 +12,8 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added business-configuration integration tests for tenant isolation, active filtering, schedule persistence, and policy enforcement.
 - Connected booking creation to the current tenant service catalog; missing or inactive services, stale duration requests, and currency mismatches are rejected.
 - Included the customer identifier in the booking idempotency fingerprint to prevent cross-customer key reuse.
+- Added tenant-scoped one-off schedule blocks for business closures and staff time off, with SQLite persistence and booking-policy enforcement.
+- Added schedule-block overlap, tenant-isolation, deletion, and policy integration tests.
 
 - Added an atomic SQLite login rate limiter with configurable failure windows and lockout duration; it stores only a SHA-256 digest of the trusted client/email pair.
 - Added rate-limit tests for lockout, retry delay, success reset, independent client/email keys, and storage privacy.
