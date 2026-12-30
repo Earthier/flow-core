@@ -75,7 +75,7 @@ Runnable examples are available in [`examples/`](examples/README.md) for appoint
 
 ## Application integration ports
 
-The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The repository, idempotency, and audit interfaces still need concrete implementations.
+The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository is implemented with tenant-scoped reads, overlap queries, and microsecond-precision persistence. Register-session, idempotency, and audit-writer adapters still need concrete implementations.
 
 See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
@@ -93,7 +93,7 @@ Amounts are integer minor units. Currency exponent rules must be applied by the 
 
 ## Persistence starter
 
-A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover commit, rollback, and nested rollback behavior; they remain unexecuted until the repository CI run is available.
+A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover transaction behavior, booking persistence, tenant scoping, and database constraints; they remain unexecuted until the repository CI run is available.
 
 ## Verification status
 
@@ -107,9 +107,9 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No HTTP API, user interface, installer, or complete persistence layer. An initial SQLite schema and PDO transaction manager are included, but booking/register repositories, idempotency storage, and audit-writer adapters are not yet implemented.
+- No HTTP API, user interface, installer, or complete persistence layer. An initial SQLite schema and PDO transaction manager are included, but register repositories, idempotency storage, and audit-writer adapters are not yet implemented.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
-- The SQLite schema blocks overlapping staff bookings, but no repository/command adapter yet uses it to implement a complete booking reservation transaction.
+- The SQLite booking repository uses the overlap constraints, but a complete application command must still combine authorization, idempotency, availability checks, persistence, and audit writes in one transaction.
 - No payment gateway or card processing.
 - No payment ledger, payment-provider integration, refund execution workflow, receipt renderer, or register-session repository. Register-session tables exist in the SQLite reference schema, but persistence behavior is not implemented.
 - No multi-tenant data isolation implementation; host integration must enforce it.
