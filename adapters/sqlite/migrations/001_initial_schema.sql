@@ -73,6 +73,37 @@ BEGIN
     SELECT RAISE(ABORT, 'appointment_conflict');
 END;
 
+CREATE TABLE visits (
+    tenant_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    appointment_id TEXT NOT NULL,
+    customer_id TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN (
+        'checked_in', 'in_service', 'service_completed',
+        'awaiting_payment', 'completed', 'voided'
+    )),
+    checked_in_at INTEGER NOT NULL,
+    service_started_at INTEGER,
+    service_completed_at INTEGER,
+    awaiting_payment_at INTEGER,
+    completed_at INTEGER,
+    voided_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (tenant_id, id),
+    UNIQUE (tenant_id, appointment_id),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id),
+    FOREIGN KEY (tenant_id, appointment_id) REFERENCES appointments(tenant_id, id),
+    CHECK (service_started_at IS NULL OR service_started_at >= checked_in_at),
+    CHECK (service_completed_at IS NULL OR (service_started_at IS NOT NULL AND service_completed_at >= service_started_at)),
+    CHECK (awaiting_payment_at IS NULL OR (service_completed_at IS NOT NULL AND awaiting_payment_at >= service_completed_at)),
+    CHECK (completed_at IS NULL OR completed_at >= COALESCE(awaiting_payment_at, service_completed_at)),
+    CHECK (voided_at IS NULL OR voided_at >= checked_in_at)
+);
+
+CREATE INDEX visits_tenant_status ON visits (tenant_id, status, checked_in_at);
+
 CREATE TABLE register_sessions (
     tenant_id TEXT NOT NULL,
     id TEXT NOT NULL,
