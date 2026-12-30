@@ -79,7 +79,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Refund value object with remaining-captured-balance validation.
 - Configurable role/capability policy with deny-by-default behavior.
 - Credential authentication using PHP password verification, random opaque session tokens stored only as SHA-256 hashes, bounded session lifetime, revocation, and tenant-membership-backed context resolution.
-- Framework-neutral authentication HTTP controller for login, tenant-context resolution, and logout, with a required host-supplied login rate limiter.
+- Framework-neutral authentication HTTP controller for login, tenant-context resolution, and logout, with a host-supplied login rate limiter; a SQLite reference limiter is included.
 - Tenant-scoped repository, transaction, idempotency, and audit-writer interfaces.
 - An authorized register-session application service for open, movement, and close commands with idempotency and audit events.
 - An authorized booking application service for create, status transition, and reschedule commands with idempotency and audit events.
