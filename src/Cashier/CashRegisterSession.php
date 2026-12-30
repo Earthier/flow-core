@@ -68,7 +68,12 @@ final readonly class CashRegisterSession
         }
 
         $session = new self($id, $registerId, $openedBy, $openedAt, $openingFloat, array_values($movements), $closeout, $version);
-        $session->calculateExpectedBalance($session->movements);
+        $expected = $session->calculateExpectedBalance($session->movements);
+        if ($closeout !== null
+            && ($closeout->expectedBalance->currency !== $expected->currency
+                || $closeout->expectedBalance->minor !== $expected->minor)) {
+            throw new InvalidArgumentException('Persisted closeout does not match the session movement balance.');
+        }
 
         return $session;
     }
@@ -99,6 +104,9 @@ final readonly class CashRegisterSession
         }
         if ($movement->amount->currency !== $this->openingFloat->currency) {
             throw new InvalidArgumentException('Movement currency must match the register currency.');
+        }
+        if ($movement->occurredAt !== null && $movement->occurredAt < $this->openedAt) {
+            throw new InvalidArgumentException('A register movement cannot predate its session.');
         }
         foreach ($this->movements as $existing) {
             if ($existing->reference === $movement->reference) {
