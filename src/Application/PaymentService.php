@@ -29,9 +29,9 @@ use JsonException;
 use RuntimeException;
 
  /**
- * Records confirmed payments and refunds. Provider calls must be completed by
- * the host before these commands are invoked; no card data or provider secrets
- * are handled here. The caller supplies the authoritative invoice amount due.
+ * Records confirmed payments and refunds against a finalized visit invoice.
+ * Provider calls must be completed by the host before these commands are
+ * invoked; no card data or provider secrets are handled here.
  */
 final readonly class PaymentService
 {
