@@ -1,15 +1,15 @@
 # Third-Party Notices
 
-## Flow Core source
+## Flow Core
 
-The PHP source under `src/` is a newly authored, framework-independent domain package. It does not copy source files, assets, or integrations from the Easy!Appointments or client deployment trees in the parent repository.
+The source code in this repository was authored as a clean-room, framework-independent PHP package. This public repository contains no history or source files from the original private Flow deployment repository.
 
-The package uses PHP standard-library classes. It does not bundle third-party runtime code.
+Flow Core is licensed under the MIT License in [LICENSE](LICENSE). That license applies only to the original work included in this public repository.
 
-## Development dependency
+## Third-party components
 
-The test suite declares PHPUnit as a development dependency in `composer.json`. Composer resolves and installs PHPUnit and its transitive dependencies for development/testing; those packages retain their own licenses and notices.
+The package does not bundle third-party runtime source code. PHPUnit is declared as a development dependency; PHPUnit and its transitive dependencies retain their own licenses and notices.
 
-## Separation from the legacy deployment export
+## Separation from the private deployment
 
-The parent repository contains a separate Easy!Appointments-based deployment export with upstream licensing and attribution requirements. That legacy source tree is not part of this package directory and must not be copied into a public distribution without a separate source and license review.
+The original private deployment repository contains separate client-specific code, integrations, assets, and an Easy!Appointments-based deployment tree. None of those materials are included or relicensed by this repository. If a host application combines Flow Core with third-party software or client-specific components, the licenses and permissions for those components must be reviewed independently.
