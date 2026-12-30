@@ -103,7 +103,7 @@ See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
 ## Design boundaries
 
-This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, audit, and idempotency adapters are included as a reference.
+This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, audit, and idempotency adapters are included as a reference; tenant-specific schedules and holiday rules remain host responsibilities.
 
 The booking request and appointment objects validate domain state; they do not reserve a slot. A production application must perform availability checks and reservation writes atomically in its persistence layer to prevent double booking. Appointment and register-session aggregates carry optimistic versions; the host must use the version returned by each successful save and reload before retrying stale writes.
 
