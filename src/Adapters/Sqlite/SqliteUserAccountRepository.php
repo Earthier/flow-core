@@ -7,6 +7,7 @@ namespace BridgeWork\FlowCore\Adapters\Sqlite;
 use BridgeWork\FlowCore\Identity\UserAccount;
 use BridgeWork\FlowCore\Ports\UserAccountRepository;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use DateTimeZone;
 use PDO;
 use RuntimeException;
@@ -48,7 +49,7 @@ final class SqliteUserAccountRepository implements UserAccountRepository
     public function updatePasswordHash(string $userId, string $passwordHash): bool
     {
         if (password_get_info($passwordHash)['algo'] === null) {
-            throw new \\InvalidArgumentException('A supported password hash is required.');
+            throw new InvalidArgumentException('A supported password hash is required.');
         }
         $statement = $this->connection->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
         $statement->execute(['password_hash' => $passwordHash, 'id' => $userId]);
