@@ -1,0 +1,157 @@
+-- Flow Core SQLite reference schema.
+-- Store all timestamps as UTC Unix seconds. Currency values are integer minor units.
+-- Apply with foreign_keys enabled. This schema is a starting adapter contract,
+-- not a complete application or a substitute for tenant-aware authorization.
+
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE tenants (
+    id TEXT PRIMARY KEY NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE appointments (
+    tenant_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    customer_id TEXT NOT NULL,
+    service_id TEXT NOT NULL,
+    staff_id TEXT,
+    starts_at INTEGER NOT NULL,
+    ends_at INTEGER NOT NULL,
+    price_minor INTEGER NOT NULL CHECK (price_minor >= 0),
+    currency TEXT NOT NULL CHECK (length(currency) = 3),
+    status TEXT NOT NULL CHECK (status IN (
+        'pending', 'confirmed', 'checked_in', 'in_service',
+        'completed', 'cancelled', 'no_show'
+    )),
+    version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (tenant_id, id),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id),
+    CHECK (ends_at > starts_at)
+);
+
+CREATE INDEX appointments_tenant_staff_window
+    ON appointments (tenant_id, staff_id, starts_at, ends_at);
+
+-- Prevent overlapping active appointments for the same tenant and staff member.
+-- Unassigned appointments (staff_id IS NULL) are intentionally not covered;
+-- resource-level allocation needs a separate resource key and policy.
+CREATE TRIGGER appointments_no_staff_overlap_insert
+BEFORE INSERT ON appointments
+WHEN NEW.staff_id IS NOT NULL
+ AND NEW.status NOT IN ('cancelled', 'no_show')
+ AND EXISTS (
+    SELECT 1
+      FROM appointments existing
+     WHERE existing.tenant_id = NEW.tenant_id
+       AND existing.staff_id = NEW.staff_id
+       AND existing.status NOT IN ('cancelled', 'no_show')
+       AND NEW.starts_at < existing.ends_at
+       AND NEW.ends_at > existing.starts_at
+ )
+BEGIN
+    SELECT RAISE(ABORT, 'appointment_conflict');
+END;
+
+CREATE TRIGGER appointments_no_staff_overlap_update
+BEFORE UPDATE OF staff_id, starts_at, ends_at, status ON appointments
+WHEN NEW.staff_id IS NOT NULL
+ AND NEW.status NOT IN ('cancelled', 'no_show')
+ AND EXISTS (
+    SELECT 1
+      FROM appointments existing
+     WHERE existing.tenant_id = NEW.tenant_id
+       AND existing.staff_id = NEW.staff_id
+       AND existing.id <> OLD.id
+       AND existing.status NOT IN ('cancelled', 'no_show')
+       AND NEW.starts_at < existing.ends_at
+       AND NEW.ends_at > existing.starts_at
+ )
+BEGIN
+    SELECT RAISE(ABORT, 'appointment_conflict');
+END;
+
+CREATE TABLE register_sessions (
+    tenant_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    register_id TEXT NOT NULL,
+    opened_by TEXT NOT NULL,
+    opened_at INTEGER NOT NULL,
+    opening_float_minor INTEGER NOT NULL CHECK (opening_float_minor >= 0),
+    currency TEXT NOT NULL CHECK (length(currency) = 3),
+    closed_at INTEGER,
+    closed_by TEXT,
+    counted_balance_minor INTEGER,
+    version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
+    PRIMARY KEY (tenant_id, id),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id),
+    CHECK (
+        (closed_at IS NULL AND closed_by IS NULL AND counted_balance_minor IS NULL)
+        OR
+        (closed_at IS NOT NULL AND closed_by IS NOT NULL AND counted_balance_minor IS NOT NULL)
+    )
+);
+
+CREATE UNIQUE INDEX register_sessions_one_open_per_register
+    ON register_sessions (tenant_id, register_id)
+    WHERE closed_at IS NULL;
+
+CREATE TABLE register_movements (
+    tenant_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    reference TEXT NOT NULL,
+    movement_type TEXT NOT NULL,
+    amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
+    currency TEXT NOT NULL CHECK (length(currency) = 3),
+    occurred_at INTEGER NOT NULL,
+    actor_id TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, id),
+    UNIQUE (tenant_id, session_id, reference),
+    FOREIGN KEY (tenant_id, session_id)
+        REFERENCES register_sessions (tenant_id, id)
+);
+
+CREATE TABLE idempotency_records (
+    tenant_id TEXT NOT NULL,
+    key TEXT NOT NULL,
+    request_hash TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('in_progress', 'completed')),
+    response_json TEXT,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER,
+    PRIMARY KEY (tenant_id, key),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id),
+    CHECK (
+        (state = 'in_progress' AND response_json IS NULL)
+        OR (state = 'completed' AND response_json IS NOT NULL)
+    )
+);
+
+CREATE TABLE audit_events (
+    tenant_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    actor_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    subject_type TEXT NOT NULL,
+    subject_id TEXT NOT NULL,
+    occurred_at INTEGER NOT NULL,
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    PRIMARY KEY (tenant_id, id),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+);
+
+-- Audit rows are append-only for ordinary application connections.
+CREATE TRIGGER audit_events_no_update
+BEFORE UPDATE ON audit_events
+BEGIN
+    SELECT RAISE(ABORT, 'audit_events_are_append_only');
+END;
+
+CREATE TRIGGER audit_events_no_delete
+BEFORE DELETE ON audit_events
+BEGIN
+    SELECT RAISE(ABORT, 'audit_events_are_append_only');
+END;
