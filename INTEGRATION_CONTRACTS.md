@@ -9,7 +9,9 @@ Flow Core is a domain library. It does not own an HTTP request, cookie jar, logi
 - Session lifetimes are bounded to five minutes through thirty days. Hosts should choose shorter access lifetimes where appropriate and implement secure renewal/rotation policies.
 - Resolve a tenant context from the presented token and an active tenant membership. Never trust a tenant ID supplied by a browser without checking membership.
 - Disable or revoke access promptly when a user or membership is deactivated. Session revocation is persisted and session rows cannot be deleted or altered except for their first revocation.
-- The HTTP host remains responsible for rate-limiting login attempts, generic error responses, secure HttpOnly/Secure/SameSite cookies, CSRF protection for cookie-authenticated requests, TLS, origin checks, password reset, MFA, and account provisioning.
+- AuthenticationController requires a host-supplied LoginRateLimiter; clientKey must be derived by trusted server middleware and must not come from request JSON.
+- The HTTP host remains responsible for a distributed rate-limit implementation, secure HttpOnly/Secure/SameSite cookies if cookies are used, CSRF protection for cookie-authenticated requests, TLS, origin checks, password reset, MFA, and account provisioning.
+- The reference controller returns bearer tokens in a no-store JSON response. The host must enforce TLS and must never log response bodies or authorization headers.
 - Do not place raw bearer tokens in URLs, logs, analytics, or exception messages. Treat them as secrets.
 
 ## Tenant isolation

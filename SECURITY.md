@@ -15,7 +15,7 @@ If private reporting is unavailable, request a private contact route without inc
 A host application must implement and independently review:
 
 - HTTP authentication integration and authorization at every sensitive operation.
-- Login rate limits, generic authentication errors, secure cookie settings, CSRF protection, TLS, and token renewal.
+- A production/distributed LoginRateLimiter implementation, generic authentication errors, secure cookie settings, CSRF protection, TLS, and token renewal.
 - Account provisioning, password reset, MFA, and recovery procedures.
 - Tenant scoping on every read and write.
 - Atomic booking reservation and idempotency persistence.

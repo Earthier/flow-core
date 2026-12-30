@@ -6,6 +6,9 @@ The project is currently experimental; versions and compatibility guarantees may
 
 ## Unreleased
 
+- Added framework-neutral authentication HTTP request/response values and login, tenant-context, and logout endpoints with bounded request bodies, no-store responses, and a required host-supplied login rate limiter.
+- Added HTTP controller tests for login, tenant context, logout, rate limiting, malformed requests, and route/method handling.
+
 - Added user accounts, tenant memberships, hashed opaque authentication sessions, session revocation, credential verification, and tenant-context resolution backed by active membership checks.
 - Added SQLite identity and session repositories with append-only session records and database-enforced revocation-only updates.
 - Added authentication integration tests for invalid credentials, disabled accounts, tenant isolation, expiry, revocation, and session immutability.
