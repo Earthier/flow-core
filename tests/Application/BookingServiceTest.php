@@ -8,6 +8,7 @@ use BridgeWork\FlowCore\Adapters\Pdo\PdoTransactionManager;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteAuditWriter;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteBookingRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteIdempotencyStore;
+use BridgeWork\FlowCore\Adapters\Sqlite\SqliteServiceCatalogRepository;
 use BridgeWork\FlowCore\Application\BookingService;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
 use BridgeWork\FlowCore\Booking\BookingRequest;
@@ -28,6 +29,7 @@ final class BookingServiceTest extends TestCase
     private PDO $database;
     private BookingService $service;
     private ServiceDefinition $serviceDefinition;
+    private SqliteServiceCatalogRepository $services;
 
     protected function setUp(): void
     {
@@ -43,11 +45,25 @@ final class BookingServiceTest extends TestCase
             throw new RuntimeException('Could not read the SQLite reference migration.');
         }
         $this->database->exec($migration);
+        $configurationMigration = file_get_contents(dirname(__DIR__, 2) . '/adapters/sqlite/migrations/005_business_configuration.sql');
+        if ($configurationMigration === false) {
+            throw new RuntimeException('Could not read the business-configuration migration.');
+        }
+        $this->database->exec($configurationMigration);
         $this->database->exec("INSERT INTO tenants (id, created_at) VALUES ('tenant-a', 1), ('tenant-b', 1)");
 
         $transactions = new PdoTransactionManager($this->database);
+        $this->services = new SqliteServiceCatalogRepository($this->database);
+        $this->serviceDefinition = new ServiceDefinition(
+            'service-a',
+            'Consultation',
+            1800,
+            new Money(2500, 'EGP')
+        );
+        $this->services->saveForTenant('tenant-a', $this->serviceDefinition);
         $this->service = new BookingService(
             new SqliteBookingRepository($this->database),
+            $this->services,
             new class implements BookingSchedulePolicy {
                 public function assertBookable(string $tenantId, ?string $staffId, TimeRange $requestedTime): void
                 {
@@ -59,12 +75,6 @@ final class BookingServiceTest extends TestCase
                 'manager' => ['booking.create', 'booking.transition', 'booking.reschedule'],
                 'reception' => ['booking.create', 'booking.transition'],
             ])
-        );
-        $this->serviceDefinition = new ServiceDefinition(
-            'service-a',
-            'Consultation',
-            1800,
-            new Money(2500, 'EGP')
         );
     }
 
@@ -172,6 +182,7 @@ final class BookingServiceTest extends TestCase
         $transactions = new PdoTransactionManager($this->database);
         $service = new BookingService(
             new SqliteBookingRepository($this->database),
+            $this->services,
             new class implements BookingSchedulePolicy {
                 public function assertBookable(string $tenantId, ?string $staffId, TimeRange $requestedTime): void
                 {
@@ -220,6 +231,36 @@ final class BookingServiceTest extends TestCase
         );
     }
 
+    public function testRejectsServiceNotConfiguredForCurrentTenant(): void
+    {
+        $request = BookingRequest::forService('customer-a', $this->serviceDefinition, null, new DateTimeImmutable('2026-12-30T09:00:00+02:00'));
+        $this->expectException(DomainException::class);
+        $this->service->create('tenant-b', 'reception-b', 'reception', 'booking-wrong-tenant-service', $request, IdempotencyKey::fromString('booking:create:wrong-tenant-service'));
+    }
+
+    public function testRejectsInactiveServiceAtBookingTime(): void
+    {
+        $this->services->saveForTenant('tenant-a', new ServiceDefinition('service-a', 'Consultation', 1800, new Money(2500, 'EGP'), 0, false));
+        $request = BookingRequest::forService('customer-a', $this->serviceDefinition, null, new DateTimeImmutable('2026-12-30T09:00:00+02:00'));
+        $this->expectException(DomainException::class);
+        $this->service->create('tenant-a', 'reception-a', 'reception', 'booking-inactive-service', $request, IdempotencyKey::fromString('booking:create:inactive-service'));
+    }
+
+    public function testRejectsRequestWhenCurrentServiceDurationHasChanged(): void
+    {
+        $this->services->saveForTenant('tenant-a', new ServiceDefinition('service-a', 'Consultation', 3600, new Money(2500, 'EGP')));
+        $request = BookingRequest::forService('customer-a', $this->serviceDefinition, null, new DateTimeImmutable('2026-12-30T09:00:00+02:00'));
+        $this->expectException(DomainException::class);
+        $this->service->create('tenant-a', 'reception-a', 'reception', 'booking-stale-duration', $request, IdempotencyKey::fromString('booking:create:stale-duration'));
+    }
+
+    public function testRejectsRequestWhenCurrentServiceCurrencyHasChanged(): void
+    {
+        $this->services->saveForTenant('tenant-a', new ServiceDefinition('service-a', 'Consultation', 1800, new Money(2500, 'USD')));
+        $request = BookingRequest::forService('customer-a', $this->serviceDefinition, null, new DateTimeImmutable('2026-12-30T09:00:00+02:00'));
+        $this->expectException(DomainException::class);
+        $this->service->create('tenant-a', 'reception-a', 'reception', 'booking-stale-currency', $request, IdempotencyKey::fromString('booking:create:stale-currency'));
+    }
     public function testTenantCannotTransitionAnotherTenantsBooking(): void
     {
         $request = BookingRequest::forService(

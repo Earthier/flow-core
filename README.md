@@ -69,9 +69,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Tenant-scoped SQLite service catalog and staff directory repositories, with active-only listing.
 - Persisted tenant business hours and staff weekly schedules with IANA timezone round-tripping.
 - A SQLite booking schedule policy that enforces business hours and active staff working windows.
-- Tenant-scoped SQLite service catalog and staff directory repositories, with active-only listing.
-- Persisted tenant business hours and staff weekly schedules with IANA timezone round-tripping.
-- A SQLite booking schedule policy that enforces business hours and active staff working windows.
+- Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
 - Booking lifecycle and explicit allowed status transitions.
 - Weekly working schedules using ISO weekdays and explicit IANA timezones.
 - Time-range overlap and booking-slot generation with blocked periods and service buffers.
@@ -128,7 +126,7 @@ Runnable examples are available in [`examples/`](examples/README.md) for appoint
 
 ## Application integration ports
 
-The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with ordered SQLite migrations for tenant-scoped appointments, visits, finalized invoices, payments/refunds, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository now uses optimistic version checks; the idempotency store and audit writer provide tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The SQLite cash-register session repository is implemented with tenant-scoped reads, append-only movements, signed adjustment support, and optimistic version checks. `RegisterSessionService` coordinates authorized open, movement, and close commands with idempotency and audit writes. `BookingService` coordinates authorized booking creation, status changes, and rescheduling, using optimistic versions and the database overlap constraint. `VisitService` coordinates visit opening from checked-in appointments and visit lifecycle transitions.
+The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with ordered SQLite migrations for tenant-scoped appointments, visits, finalized invoices, payments/refunds, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository now uses optimistic version checks; the idempotency store and audit writer provide tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The SQLite cash-register session repository is implemented with tenant-scoped reads, append-only movements, signed adjustment support, and optimistic version checks. `RegisterSessionService` coordinates authorized open, movement, and close commands with idempotency and audit writes. `BookingService` coordinates authorized booking creation, status changes, and rescheduling, using optimistic versions and the database overlap constraint. New booking creation resolves the service from the current tenant catalog and rejects missing or inactive services, stale durations, and quote-currency changes. `VisitService` coordinates visit opening from checked-in appointments and visit lifecycle transitions.
 
 See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
@@ -152,7 +150,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
 - Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
-- PHPUnit: **134 tests, 299 assertions passed** in the latest confirmed run.
+- PHPUnit: **138 tests, 303 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.

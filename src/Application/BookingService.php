@@ -13,6 +13,7 @@ use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Ports\AuditWriter;
 use BridgeWork\FlowCore\Ports\BookingRepository;
 use BridgeWork\FlowCore\Ports\BookingSchedulePolicy;
+use BridgeWork\FlowCore\Ports\ServiceCatalogRepository;
 use BridgeWork\FlowCore\Ports\IdempotencyStore;
 use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use DateTimeImmutable;
@@ -32,6 +33,7 @@ final readonly class BookingService
 {
     public function __construct(
         private BookingRepository $bookings,
+        private ServiceCatalogRepository $services,
         private BookingSchedulePolicy $schedulePolicy,
         private IdempotencyStore $idempotency,
         private AuditWriter $audit,
@@ -52,6 +54,7 @@ final readonly class BookingService
             'action' => 'booking.create',
             'appointment_id' => $appointmentId,
             'service_id' => $request->serviceId,
+            'customer_id' => $request->customerId,
             'staff_id' => $request->staffId,
             'starts_at' => $request->requestedTime->start->format('Y-m-d\TH:i:s.uP'),
             'ends_at' => $request->requestedTime->end->format('Y-m-d\TH:i:s.uP'),
@@ -65,6 +68,7 @@ final readonly class BookingService
             $idempotencyKey,
             self::requestHash($payload),
             function () use ($tenantId, $actorId, $appointmentId, $request, $idempotencyKey): array {
+                $this->assertCurrentService($tenantId, $request);
                 $this->schedulePolicy->assertBookable($tenantId, $request->staffId, $request->requestedTime);
                 if ($request->staffId !== null && $this->bookings->findConflictsForStaff(
                     $tenantId,
@@ -181,6 +185,31 @@ final readonly class BookingService
         );
 
         return $this->requireAppointment($tenantId, $result);
+    }
+
+    private function assertCurrentService(string $tenantId, BookingRequest $request): void
+    {
+        $service = $this->services->findForTenant($tenantId, $request->serviceId);
+        if ($service === null) {
+            throw new DomainException('Service was not found for this tenant.');
+        }
+        if (!$service->active) {
+            throw new DomainException('Inactive services cannot receive new bookings.');
+        }
+        if ($request->quotedPrice->currency !== $service->basePrice->currency) {
+            throw new DomainException('Booking quote currency no longer matches the current service currency.');
+        }
+
+        try {
+            $expectedEnd = $request->requestedTime->start->modify(
+                sprintf('+%d seconds', $service->durationSeconds)
+            );
+        } catch (\Throwable $error) {
+            throw new DomainException('Current service duration is outside the supported date range.', 0, $error);
+        }
+        if ($expectedEnd === false || $expectedEnd != $request->requestedTime->end) {
+            throw new DomainException('Booking duration no longer matches the current service definition.');
+        }
     }
 
     private function authorize(string $tenantId, string $actorId, string $role, string $capability): void
