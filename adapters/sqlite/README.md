@@ -14,7 +14,7 @@ This directory contains an initial SQLite schema for community adapters.
 - Append-only captured payments and refunds, with a database trigger preventing cumulative refunds above the captured payment amount.
 - UTC Unix-microsecond timestamps and integer currency minor units.
 
-The migration is intentionally database-specific. The included CLI command applies it once and records the migration version. This remains a reference adapter, not a complete production persistence layer.
+The migrations are intentionally database-specific. The included CLI command discovers `*.sql` files in filename order, applies each unapplied migration in its own transaction, and records each version. Already-applied versions are skipped, so rerunning the command is safe. Add future migrations with the next zero-padded numeric prefix (for example, `002_...sql`); do not edit a migration that has already been applied to a shared database. This remains a reference adapter, not a complete production persistence layer.
 
 ## Apply
 
