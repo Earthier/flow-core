@@ -11,6 +11,7 @@ use BridgeWork\FlowCore\Adapters\Sqlite\SqliteCashRegisterSessionRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteIdempotencyStore;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqlitePaymentRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteRefundRepository;
+use BridgeWork\FlowCore\Adapters\Sqlite\SqliteVisitInvoiceRepository;
 use BridgeWork\FlowCore\Adapters\Sqlite\SqliteVisitRepository;
 use BridgeWork\FlowCore\Application\PaymentService;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
@@ -20,6 +21,7 @@ use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Cashier\CashRegisterSession;
 use BridgeWork\FlowCore\Cashier\PaymentMethod;
 use BridgeWork\FlowCore\Cashier\Refund;
+use BridgeWork\FlowCore\Cashier\VisitInvoice;
 use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use BridgeWork\FlowCore\Shared\Money;
 use BridgeWork\FlowCore\Visit\Visit;
@@ -38,6 +40,7 @@ final class PaymentServiceTest extends TestCase
     private PaymentService $service;
     private SqlitePaymentRepository $payments;
     private SqliteVisitRepository $visits;
+    private SqliteVisitInvoiceRepository $invoices;
     private SqliteCashRegisterSessionRepository $registers;
 
     protected function setUp(): void
@@ -48,20 +51,28 @@ final class PaymentServiceTest extends TestCase
 
         $this->database = new PDO('sqlite::memory:');
         $this->database->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $migrationPath = dirname(__DIR__, 2) . '/adapters/sqlite/migrations/001_initial_schema.sql';
-        $migration = file_get_contents($migrationPath);
-        if ($migration === false) {
-            throw new RuntimeException('Could not read the SQLite reference migration.');
+        $migrationPaths = glob(dirname(__DIR__, 2) . '/adapters/sqlite/migrations/*.sql') ?: [];
+        sort($migrationPaths, SORT_STRING);
+        if ($migrationPaths === []) {
+            throw new RuntimeException('Could not find the SQLite reference migrations.');
         }
-        $this->database->exec($migration);
+        foreach ($migrationPaths as $migrationPath) {
+            $migration = file_get_contents($migrationPath);
+            if ($migration === false) {
+                throw new RuntimeException('Could not read SQLite migration: ' . basename($migrationPath));
+            }
+            $this->database->exec($migration);
+        }
         $this->database->exec("INSERT INTO tenants (id, created_at) VALUES ('tenant-a', 1), ('tenant-b', 1)");
 
         $transactions = new PdoTransactionManager($this->database);
         $this->payments = new SqlitePaymentRepository($this->database);
         $this->visits = new SqliteVisitRepository($this->database);
+        $this->invoices = new SqliteVisitInvoiceRepository($this->database);
         $this->registers = new SqliteCashRegisterSessionRepository($this->database, $transactions);
         $this->service = new PaymentService(
             $this->payments,
+            $this->invoices,
             new SqliteRefundRepository($this->database),
             $this->visits,
             $this->registers,
@@ -90,6 +101,10 @@ final class PaymentServiceTest extends TestCase
             ->transitionTo(VisitStatus::InService, new DateTimeImmutable('2026-12-30T09:05:00Z'))
             ->transitionTo(VisitStatus::ServiceCompleted, new DateTimeImmutable('2026-12-30T09:35:00Z'));
         $this->visits->saveForTenant('tenant-a', $visit);
+        $this->invoices->saveForTenant(
+            'tenant-a',
+            new VisitInvoice('visit-a', new Money(10000, 'EGP'), new DateTimeImmutable('2026-12-30T09:36:00Z'))
+        );
 
         $register = CashRegisterSession::open(
             'register-session-a',
