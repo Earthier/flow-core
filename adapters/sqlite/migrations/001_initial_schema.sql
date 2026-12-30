@@ -83,14 +83,14 @@ CREATE TABLE register_sessions (
     currency TEXT NOT NULL CHECK (length(currency) = 3),
     closed_at INTEGER,
     closed_by TEXT,
-    counted_balance_minor INTEGER,
+    counted_balance_minor INTEGER CHECK (counted_balance_minor IS NULL OR counted_balance_minor >= 0),
     version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
     PRIMARY KEY (tenant_id, id),
     FOREIGN KEY (tenant_id) REFERENCES tenants(id),
     CHECK (
         (closed_at IS NULL AND closed_by IS NULL AND counted_balance_minor IS NULL)
         OR
-        (closed_at IS NOT NULL AND closed_by IS NOT NULL AND counted_balance_minor IS NOT NULL)
+        (closed_at IS NOT NULL AND closed_by IS NOT NULL AND counted_balance_minor IS NOT NULL AND closed_at >= opened_at)
     )
 );
 
@@ -113,6 +113,34 @@ CREATE TABLE register_movements (
     FOREIGN KEY (tenant_id, session_id)
         REFERENCES register_sessions (tenant_id, id)
 );
+
+-- A movement may only be appended to an open session and must use its currency.
+CREATE TRIGGER register_movements_validate_insert
+BEFORE INSERT ON register_movements
+WHEN NOT EXISTS (
+    SELECT 1
+      FROM register_sessions session
+     WHERE session.tenant_id = NEW.tenant_id
+       AND session.id = NEW.session_id
+       AND session.closed_at IS NULL
+       AND session.currency = NEW.currency
+)
+BEGIN
+    SELECT RAISE(ABORT, 'register_session_closed_or_currency_mismatch');
+END;
+
+-- Financial movements are immutable; corrections must be new adjustment rows.
+CREATE TRIGGER register_movements_no_update
+BEFORE UPDATE ON register_movements
+BEGIN
+    SELECT RAISE(ABORT, 'register_movements_are_immutable');
+END;
+
+CREATE TRIGGER register_movements_no_delete
+BEFORE DELETE ON register_movements
+BEGIN
+    SELECT RAISE(ABORT, 'register_movements_are_immutable');
+END;
 
 CREATE TABLE idempotency_records (
     tenant_id TEXT NOT NULL,
