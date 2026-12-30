@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Tests\Adapters\Sqlite;
 
-use BridgeWork\\FlowCore\\Adapters\\Sqlite\\SqliteBookingRepository;
-use BridgeWork\\FlowCore\\Booking\\Appointment;
-use BridgeWork\\FlowCore\\Booking\\BookingStatus;
-use BridgeWork\\FlowCore\\Booking\\TimeRange;
-use BridgeWork\\FlowCore\\Shared\\Money;
+use BridgeWork\FlowCore\Adapters\Sqlite\SqliteBookingRepository;
+use BridgeWork\FlowCore\Booking\Appointment;
+use BridgeWork\FlowCore\Booking\BookingStatus;
+use BridgeWork\FlowCore\Booking\TimeRange;
+use BridgeWork\FlowCore\Shared\Money;
 use DateTimeImmutable;
 use PDO;
 use PDOException;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 final class SqliteBookingRepositoryTest extends TestCase
