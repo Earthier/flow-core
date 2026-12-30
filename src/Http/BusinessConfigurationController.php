@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BridgeWork\FlowCore\Http;
 
 use BridgeWork\FlowCore\Application\BusinessConfigurationService;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
 use BridgeWork\FlowCore\Booking\ScheduleBlock;
 use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Booking\WeeklySchedule;
@@ -36,8 +37,10 @@ final readonly class BusinessConfigurationController
 
         try {
             return $this->dispatch($request, $context, $now);
-        } catch (DomainException) {
+        } catch (AuthorizationException) {
             return HttpResponse::json(403, ['error' => 'Operation is not permitted.']);
+        } catch (DomainException) {
+            return HttpResponse::json(409, ['error' => 'Configuration operation conflicts with current state.']);
         } catch (InvalidArgumentException) {
             return HttpResponse::json(422, ['error' => 'Configuration values are invalid.']);
         } catch (PDOException) {

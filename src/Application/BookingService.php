@@ -41,6 +41,11 @@ final readonly class BookingService
     ) {
     }
 
+    public function assertCanCreate(string $tenantId, string $actorId, string $role): void
+    {
+        $this->authorize($tenantId, $actorId, $role, 'booking.create');
+    }
+
     public function create(
         string $tenantId,
         string $actorId,

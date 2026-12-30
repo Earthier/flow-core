@@ -70,6 +70,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Persisted tenant business hours and staff weekly schedules with IANA timezone round-tripping.
 - A SQLite booking schedule policy that enforces business hours, active staff working windows, tenant-wide closures, and staff-specific time-off blocks.
 - A framework-neutral business configuration HTTP controller for service and staff catalogs, business hours, staff schedules, and one-off schedule blocks.
+- A framework-neutral booking command HTTP controller for creation, status transitions, and rescheduling with required idempotency keys.
 - Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
 - Booking lifecycle and explicit allowed status transitions.
 - Weekly working schedules using ISO weekdays and explicit IANA timezones.
@@ -143,7 +144,17 @@ See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 | GET / PUT | `/api/v1/staff/{staffId}/schedule` | Read or save a staff weekly schedule |
 | PUT / DELETE | `/api/v1/schedule-blocks/{blockId}` | Save or remove a business closure or staff time-off block |
 
-The configured `CapabilityPolicy` must grant `service.read`, `service.manage`, `staff.read`, `staff.manage`, `schedule.read`, and `schedule.manage` as appropriate. The configuration repositories, `TransactionManager`, and `AuditWriter` must share the same transaction-capable connection. This is a configuration API, not a complete booking, visit, cashier, or reporting API.
+The configured `CapabilityPolicy` must grant `service.read`, `service.manage`, `staff.read`, `staff.manage`, `schedule.read`, and `schedule.manage` as appropriate. The configuration repositories, `TransactionManager`, and `AuditWriter` must share the same transaction-capable connection.
+
+`BookingController` exposes booking commands:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/bookings` | Create a booking from the current tenant service definition |
+| PATCH | `/api/v1/bookings/{appointmentId}/status` | Apply a booking lifecycle transition |
+| PUT | `/api/v1/bookings/{appointmentId}/reschedule` | Reschedule while preserving appointment duration |
+
+Every booking command requires a valid `Idempotency-Key` header. The controller requires a trusted `TenantContext`, and the host must configure the booking repository, service catalog, schedule policy, idempotency store, and audit writer with the transaction behavior required by `BookingService`.
 
 ## Design boundaries
 
@@ -174,7 +185,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No complete booking, visit, cashier, or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication and business-configuration controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
+- No booking search/list API, visit, cashier, or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, and booking-command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
