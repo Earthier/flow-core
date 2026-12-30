@@ -12,6 +12,7 @@ use BridgeWork\FlowCore\Booking\BookingStatus;
 use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Ports\AuditWriter;
 use BridgeWork\FlowCore\Ports\BookingRepository;
+use BridgeWork\FlowCore\Ports\BookingSchedulePolicy;
 use BridgeWork\FlowCore\Ports\IdempotencyStore;
 use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use DateTimeImmutable;
@@ -31,6 +32,7 @@ final readonly class BookingService
 {
     public function __construct(
         private BookingRepository $bookings,
+        private BookingSchedulePolicy $schedulePolicy,
         private IdempotencyStore $idempotency,
         private AuditWriter $audit,
         private CapabilityPolicy $policy,
@@ -63,6 +65,7 @@ final readonly class BookingService
             $idempotencyKey,
             self::requestHash($payload),
             function () use ($tenantId, $actorId, $appointmentId, $request, $idempotencyKey): array {
+                $this->schedulePolicy->assertBookable($tenantId, $request->staffId, $request->requestedTime);
                 if ($request->staffId !== null && $this->bookings->findConflictsForStaff(
                     $tenantId,
                     $request->staffId,
@@ -156,6 +159,7 @@ final readonly class BookingService
                     throw new DomainException('Appointment was not found for this tenant.');
                 }
 
+                $this->schedulePolicy->assertBookable($tenantId, $appointment->staffId, $newTime);
                 if ($appointment->staffId !== null && $this->bookings->findConflictsForStaff(
                     $tenantId,
                     $appointment->staffId,
