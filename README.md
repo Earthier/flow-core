@@ -93,7 +93,7 @@ Amounts are integer minor units. Currency exponent rules must be applied by the 
 
 ## Persistence starter
 
-A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover transaction behavior, booking persistence, tenant scoping, and database constraints; they remain unexecuted until the repository CI run is available.
+A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover transaction behavior, booking persistence, tenant scoping, database constraints, audit writing, and idempotency retries; they remain unexecuted until the repository CI run is available.
 
 ## Verification status
 
