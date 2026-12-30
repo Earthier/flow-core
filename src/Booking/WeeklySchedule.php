@@ -72,11 +72,6 @@ final readonly class WeeklySchedule
     }
 
     /** @return array<int, list<array{0: string, 1: string}>> */
-    public function windows(): array { return $this->windows; }
-
-    public function timezone(): string { return $this->timezone; }
-
-    /** @return array<int, list<array{0: string, 1: string}>> */
     public function windows(): array
     {
         return $this->windows;
