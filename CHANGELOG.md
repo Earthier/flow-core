@@ -16,6 +16,7 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added a PDO transaction manager with nested savepoint support and tests for commit, rollback, and nested rollback.
 - Added a tenant-scoped SQLite booking repository with microsecond-precision timestamp persistence, conflict queries, and integration tests.
 - Added a SQLite audit writer with tenant-scoped append-only event storage.
+- Added a SQLite register-session repository with tenant-scoped reads, immutable movement rows, signed adjustment persistence, and optimistic version checks.
 - Added an atomic SQLite idempotency store that records JSON-compatible results in the same transaction as the operation and verifies that it shares the transaction manager's PDO connection.
 - Added SQLite schema tests for tenant-scoped booking overlap, register-session uniqueness, movement references, and immutable audit events.
 - Licensed the clean-room package under MIT; the license does not extend to the legacy deployment export.
