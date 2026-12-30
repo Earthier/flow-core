@@ -2,7 +2,7 @@
 
 ## Status
 
-Flow Core is experimental and is not production-certified. It does not implement authentication, tenant isolation, persistence, audit storage, or payment processing.
+Flow Core is experimental and is not production-certified. It includes framework-independent credential authentication, tenant-membership checks, SQLite reference persistence, audit storage, and payment-recording orchestration. It does not provide a complete HTTP security boundary or production tenant-isolation certification.
 
 ## Reporting a vulnerability
 
@@ -14,7 +14,9 @@ If private reporting is unavailable, request a private contact route without inc
 
 A host application must implement and independently review:
 
-- Authentication and authorization at every sensitive operation.
+- HTTP authentication integration and authorization at every sensitive operation.
+- Login rate limits, generic authentication errors, secure cookie settings, CSRF protection, TLS, and token renewal.
+- Account provisioning, password reset, MFA, and recovery procedures.
 - Tenant scoping on every read and write.
 - Atomic booking reservation and idempotency persistence.
 - Immutable or tamper-evident financial audit records.
