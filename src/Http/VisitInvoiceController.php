@@ -63,7 +63,7 @@ final readonly class VisitInvoiceController
 
             try {
                 $issuedAt = new DateTimeImmutable($issuedAtValue);
-            } catch (\\Throwable $error) {
+            } catch (\Throwable $error) {
                 throw new InvalidArgumentException('Invalid invoice date-time.', 0, $error);
             }
 
