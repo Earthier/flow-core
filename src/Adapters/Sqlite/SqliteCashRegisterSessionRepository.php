@@ -91,8 +91,14 @@ final class SqliteCashRegisterSessionRepository implements CashRegisterSessionRe
                          version = version + 1
                      WHERE tenant_id = :tenant_id AND id = :id AND version = :version'
                 );
-                $parameters = $this->sessionParameters($tenantId, $session);
-                $parameters['version'] = $session->version;
+                $parameters = [
+                    'closed_at' => $session->closeout === null ? null : self::toMicroseconds($session->closeout->closedAt),
+                    'closed_by' => $session->closeout?->closedBy,
+                    'counted_balance_minor' => $session->closeout?->countedBalance->minor,
+                    'tenant_id' => $tenantId,
+                    'id' => $session->id,
+                    'version' => $session->version,
+                ];
                 $update->execute($parameters);
 
                 if ($update->rowCount() !== 1) {
