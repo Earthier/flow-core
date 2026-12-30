@@ -74,5 +74,4 @@ final class PdoTransactionManager implements TransactionManager
         $this->connection->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
         $this->connection->exec('RELEASE SAVEPOINT ' . $savepoint);
     }
-    }
 }
