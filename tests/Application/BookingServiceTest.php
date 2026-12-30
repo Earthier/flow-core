@@ -167,6 +167,39 @@ final class BookingServiceTest extends TestCase
         self::assertSame(1, (int) $this->database->query('SELECT COUNT(*) FROM audit_events')->fetchColumn());
     }
 
+    public function testRejectsBookingOutsideHostSchedulePolicy(): void
+    {
+        $transactions = new PdoTransactionManager($this->database);
+        $service = new BookingService(
+            new SqliteBookingRepository($this->database),
+            new class implements BookingSchedulePolicy {
+                public function assertBookable(string $tenantId, ?string $staffId, TimeRange $requestedTime): void
+                {
+                    throw new DomainException('Outside working hours.');
+                }
+            },
+            new SqliteIdempotencyStore($this->database, $transactions),
+            new SqliteAuditWriter($this->database),
+            new CapabilityPolicy(['manager' => ['booking.create']])
+        );
+        $request = BookingRequest::forService(
+            'customer-a',
+            $this->serviceDefinition,
+            'staff-a',
+            new DateTimeImmutable('2026-12-30T09:00:00+02:00')
+        );
+
+        $this->expectException(DomainException::class);
+        $service->create(
+            'tenant-a',
+            'manager-a',
+            'manager',
+            'booking-outside-hours',
+            $request,
+            IdempotencyKey::fromString('booking:create:outside-hours')
+        );
+    }
+
     public function testRejectsUnauthorizedBookingBeforeWriting(): void
     {
         $request = BookingRequest::forService(
