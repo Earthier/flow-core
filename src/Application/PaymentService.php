@@ -17,6 +17,7 @@ use BridgeWork\FlowCore\Ports\CashRegisterSessionRepository;
 use BridgeWork\FlowCore\Ports\IdempotencyStore;
 use BridgeWork\FlowCore\Ports\PaymentRepository;
 use BridgeWork\FlowCore\Ports\RefundRepository;
+use BridgeWork\FlowCore\Ports\VisitInvoiceRepository;
 use BridgeWork\FlowCore\Ports\VisitRepository;
 use BridgeWork\FlowCore\Shared\IdempotencyKey;
 use BridgeWork\FlowCore\Shared\Money;
@@ -36,6 +37,7 @@ final readonly class PaymentService
 {
     public function __construct(
         private PaymentRepository $payments,
+        private VisitInvoiceRepository $invoices,
         private RefundRepository $refunds,
         private VisitRepository $visits,
         private CashRegisterSessionRepository $registerSessions,
@@ -100,6 +102,15 @@ final readonly class PaymentService
                 $visit = $this->visits->findForTenant($tenantId, $visitId);
                 if ($visit === null || !in_array($visit->status, [VisitStatus::ServiceCompleted, VisitStatus::AwaitingPayment, VisitStatus::Completed], true)) {
                     throw new DomainException('Payments can only be recorded for a visit awaiting settlement.');
+                }
+
+                $invoice = $this->invoices->findForVisit($tenantId, $visitId);
+                if ($invoice === null) {
+                    throw new DomainException('A finalized invoice must exist before payments can be recorded.');
+                }
+                if ($invoice->amountDue->minor !== $amountDue->minor
+                    || $invoice->amountDue->currency !== $amountDue->currency) {
+                    throw new DomainException('Payment amount due must match the finalized visit invoice.');
                 }
 
                 foreach ($this->payments->findForVisit($tenantId, $visitId) as $existingPayment) {
