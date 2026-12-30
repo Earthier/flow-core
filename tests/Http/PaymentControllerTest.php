@@ -152,7 +152,7 @@ final class PaymentControllerTest extends TestCase
 
         self::assertSame(201, $refund->status);
         self::assertSame(2500, $this->decode($refund)['refund']['amount_minor']);
-        self::assertSame(12500, (int) $this->db->query("SELECT expected_balance_minor FROM register_sessions WHERE id='register-session-a'")->fetchColumn());
+        self::assertSame(12500, $this->registers->findForTenant('tenant-a', 'register-session-a')?->expectedBalance()->minor);
     }
 
     public function testAuthorizationMissingInvoiceAndMissingIdempotencyAreRejected(): void
