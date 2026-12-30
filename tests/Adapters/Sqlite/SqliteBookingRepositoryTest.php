@@ -9,6 +9,7 @@ use BridgeWork\FlowCore\Booking\Appointment;
 use BridgeWork\FlowCore\Booking\BookingStatus;
 use BridgeWork\FlowCore\Booking\TimeRange;
 use BridgeWork\FlowCore\Shared\Money;
+use BridgeWork\FlowCore\Ports\ConcurrencyException;
 use DateTimeImmutable;
 use PDO;
 use PDOException;
@@ -132,7 +133,7 @@ final class SqliteBookingRepositoryTest extends TestCase
         $saved = $this->bookings->saveForTenant('tenant-a', $rescheduled);
         self::assertSame(2, $saved->version);
 
-        $this->expectException(\\BridgeWork\\FlowCore\\Ports\\ConcurrencyException::class);
+        $this->expectException(ConcurrencyException::class);
         $this->bookings->saveForTenant('tenant-a', $stale->transitionTo(BookingStatus::CheckedIn));
     }
 
