@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\\FlowCore\\Tests\\Adapters\\Sqlite;
+namespace BridgeWork\FlowCore\Tests\Adapters\Sqlite;
 
-use BridgeWork\\FlowCore\\Adapters\\Sqlite\\SqliteAuditWriter;
-use BridgeWork\\FlowCore\\Audit\\AuditEvent;
+use BridgeWork\FlowCore\Adapters\Sqlite\SqliteAuditWriter;
+use BridgeWork\FlowCore\Audit\AuditEvent;
 use DateTimeImmutable;
 use PDO;
 use PDOException;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 final class SqliteAuditWriterTest extends TestCase
