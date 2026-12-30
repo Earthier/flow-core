@@ -26,6 +26,6 @@ interface BookingRepository
         ?string $excludeAppointmentId = null,
     ): array;
 
-    /** Persist inside the caller's transaction and enforce tenant ownership. */
-    public function saveForTenant(string $tenantId, Appointment $appointment): void;
+    /** Persist inside the caller's transaction with optimistic locking. */
+    public function saveForTenant(string $tenantId, Appointment $appointment): Appointment;
 }
