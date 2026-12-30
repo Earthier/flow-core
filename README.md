@@ -95,7 +95,7 @@ Runnable examples are available in [`examples/`](examples/README.md) for appoint
 
 ## Application integration ports
 
-The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository, idempotency store, and audit writer are implemented with tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The cash-register session repository remains outstanding.
+The `Ports` namespace defines contracts for tenant-scoped booking and register repositories, transactions, idempotency, and audit writing. A PDO transaction manager with nested savepoint support is now included, along with an initial SQLite schema for tenant-scoped appointments, register sessions, movements, idempotency records, and append-only audit events. The SQLite schema includes database-level staff-overlap and one-open-register constraints, validates movement currency/session state, and makes movement and audit rows immutable. The SQLite booking repository, idempotency store, and audit writer are implemented with tenant-scoped storage. Booking timestamps preserve microsecond precision, and the idempotency store commits its claim and JSON result in the same transaction. The idempotency adapter requires the same PDO connection as its transaction manager and returns JSON-native values consistently. The SQLite cash-register session repository is implemented with tenant-scoped reads, append-only movements, signed adjustment support, and optimistic version checks.
 
 See [Integration Contracts](INTEGRATION_CONTRACTS.md) for required invariants.
 
@@ -113,13 +113,13 @@ Amounts are integer minor units. Currency exponent rules must be applied by the 
 
 ## Persistence starter
 
-A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover transaction behavior, booking persistence, tenant scoping, database constraints, audit writing, and idempotency retries; they remain unexecuted until the repository CI run is available.
+A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlite/README.md). It is an explicit SQLite reference schema, not a complete database adapter. `PdoTransactionManager` implements the transaction port and uses savepoints for nested calls. Focused PHPUnit tests cover transaction behavior, booking persistence, tenant scoping, database constraints, audit writing, and idempotency retries; GitHub Actions has executed the suite and exposed issues that are being corrected; check the latest workflow before treating the branch as passing.
 
 ## Verification status
 
 - PHP 8.4 syntax checks passed for the 29 domain source files in the package, using a local verification mirror of the committed source.
 - 42 focused manual runtime assertions have passed across the earlier and current verification runs, covering money arithmetic, idempotency, booking lifecycle and availability, timezone handling, staff schedules, appointment transitions, cashier settlement, register movements and closeout, refund bounds, permissions, and audit metadata.
-- The PHPUnit suite, including new PDO transaction and SQLite schema constraint tests, is committed but has not been executed. Composer/PHPUnit was unavailable in the preparation environment. The public repository's workflow is committed, but GitHub has not returned a workflow run for this repository yet. No passing CI result is claimed.
+- The PHPUnit suite, including new PDO transaction and SQLite schema constraint tests, is committed but has not been executed. Composer/PHPUnit was unavailable in the preparation environment. The latest workflow result is not yet confirmed as passing. No passing CI result is claimed.
 - Composer metadata parsed as valid JSON and the GitHub Actions workflow YAML parsed successfully.
 - Both included CLI examples executed successfully against the local verification mirror.
 - A package-only scan of all 67 tracked files found no client brand references, private keys, credential assignments, private-network endpoints, or deployment-specific domains. A test uses a synthetic `.test` email placeholder.
@@ -127,11 +127,11 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No HTTP API, user interface, installer, or complete persistence layer. An initial SQLite schema and PDO transaction manager are included, but the cash-register session repository is not yet implemented.
+- No HTTP API, user interface, installer, or complete persistence layer. An initial SQLite schema and PDO transaction manager are included, and the cash-register session repository now has optimistic-locking tests.
 - No customer PII model, staff directory, or persisted staff scheduling repository.
 - The SQLite booking repository uses the overlap constraints, but a complete application command must still combine authorization, idempotency, availability checks, persistence, and audit writes in one transaction.
 - No payment gateway or card processing.
-- No payment ledger, payment-provider integration, refund execution workflow, receipt renderer, or register-session repository. Register-session tables exist in the SQLite reference schema, but persistence behavior is not implemented.
+- No payment ledger, payment-provider integration, refund execution workflow, or receipt renderer.
 - No multi-tenant data isolation implementation; host integration must enforce it.
 - No production security certification.
 
