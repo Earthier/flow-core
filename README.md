@@ -119,7 +119,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - PHP 8.4 syntax checks passed for the 29 domain source files in the package, using a local verification mirror of the committed source.
 - 42 focused manual runtime assertions have passed across the earlier and current verification runs, covering money arithmetic, idempotency, booking lifecycle and availability, timezone handling, staff schedules, appointment transitions, cashier settlement, register movements and closeout, refund bounds, permissions, and audit metadata.
-- The PHPUnit suite, including new PDO transaction and SQLite schema constraint tests, is committed but has not been executed. Composer/PHPUnit was unavailable in the preparation environment. The latest workflow result is not yet confirmed as passing. No passing CI result is claimed.
+- The PHPUnit suite, including new PDO transaction and SQLite schema constraint tests, is committed but has not been executed. Composer/PHPUnit was unavailable in the preparation environment. GitHub Actions has run the suite on PHP 8.2, 8.3, and 8.4. A passing run has been observed for the persistence foundation; later changes are being rechecked before a stable status is claimed.
 - Composer metadata parsed as valid JSON and the GitHub Actions workflow YAML parsed successfully.
 - Both included CLI examples executed successfully against the local verification mirror.
 - A package-only scan of all 67 tracked files found no client brand references, private keys, credential assignments, private-network endpoints, or deployment-specific domains. A test uses a synthetic `.test` email placeholder.
