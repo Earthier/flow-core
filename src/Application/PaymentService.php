@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BridgeWork\FlowCore\Application;
 
 use BridgeWork\FlowCore\Audit\AuditEvent;
+use BridgeWork\FlowCore\Authorization\AuthorizationException;
 use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
 use BridgeWork\FlowCore\Cashier\CapturedPayment;
 use BridgeWork\FlowCore\Cashier\CashMovementType;
@@ -45,6 +46,16 @@ final readonly class PaymentService
         private AuditWriter $audit,
         private CapabilityPolicy $policy,
     ) {
+    }
+
+    public function assertCanCapture(string $tenantId, string $actorId, string $role): void
+    {
+        $this->authorize($tenantId, $actorId, $role, 'payment.capture');
+    }
+
+    public function assertCanRefund(string $tenantId, string $actorId, string $role): void
+    {
+        $this->authorize($tenantId, $actorId, $role, 'payment.refund');
     }
 
     public function capture(
@@ -264,7 +275,7 @@ final readonly class PaymentService
             throw new InvalidArgumentException('Tenant, actor, and role must come from a trusted authenticated context.');
         }
         if (!$this->policy->allows($role, $capability)) {
-            throw new DomainException('Actor is not authorized to perform this payment operation.');
+            throw new AuthorizationException('Actor is not authorized to perform this payment operation.');
         }
     }
 

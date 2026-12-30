@@ -24,6 +24,8 @@ The project is currently experimental; versions and compatibility guarantees may
 - Added visit HTTP integration tests for idempotent opening, lifecycle progression, linked appointment synchronization, authorization, and validation.
 - Added RegisterSessionController endpoints for opening registers, recording typed movements, and closing sessions with counted balances.
 - Added register HTTP integration tests for idempotency, movement accounting, closeout variance, duplicate conflicts, and authorization.
+- Added PaymentController endpoints for recording externally confirmed payment captures and refunds against finalized invoices.
+- Added payment HTTP tests for idempotent cash capture, tender/change accounting, refund drawer outflow, authorization, missing invoices, and idempotency requirements.
 
 - Added an atomic SQLite login rate limiter with configurable failure windows and lockout duration; it stores only a SHA-256 digest of the trusted client/email pair.
 - Added rate-limit tests for lockout, retry delay, success reset, independent client/email keys, and storage privacy.
