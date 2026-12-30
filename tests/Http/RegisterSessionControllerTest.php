@@ -41,7 +41,7 @@ final class RegisterSessionControllerTest extends TestCase
 
         $transactions = new PdoTransactionManager($this->db);
         $service = new RegisterSessionService(
-            new SqliteCashRegisterSessionRepository($this->db),
+            new SqliteCashRegisterSessionRepository($this->db, $transactions),
             new SqliteIdempotencyStore($this->db, $transactions),
             new SqliteAuditWriter($this->db),
             new CapabilityPolicy([
