@@ -13,4 +13,8 @@ interface UserAccountRepository
     public function findById(string $userId): ?UserAccount;
 
     public function save(UserAccount $user): UserAccount;
+
+    public function setActive(string $userId, bool $active): bool;
+
+    public function updatePasswordHash(string $userId, string $passwordHash): bool;
 }
