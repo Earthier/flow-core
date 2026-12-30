@@ -28,7 +28,7 @@ final class FinancialQueryControllerTest extends TestCase
     public function testPaymentHistoryIsPaginatedAndAuthorizedSeparately(): void
     {
         $history = $this->createMock(FinancialHistoryRepository::class);
-        $history->expects(self::once())->method('listPayments')->with('tenant-a', 'manager-a', 'manager', 'visit-a', 10, 20)
+        $history->expects(self::once())->method('listPayments')->with('tenant-a', 'visit-a', 10, 20)
             ->willReturn(['items' => [['id' => 'payment-a', 'amount_minor' => 5000]], 'total' => 31]);
         $controller = new FinancialQueryController(new FinancialQueryService($history, new CapabilityPolicy(['manager' => ['payment.read']])));
         $response = $controller->handle(new HttpRequest('GET', '/api/v1/visits/visit-a/payments?limit=10&offset=20'), new TenantContext('tenant-a', 'manager-a', 'manager'));
@@ -40,7 +40,7 @@ final class FinancialQueryControllerTest extends TestCase
     public function testRefundHistoryIsPaginated(): void
     {
         $history = $this->createMock(FinancialHistoryRepository::class);
-        $history->expects(self::once())->method('listRefunds')->with('tenant-a', 'manager-a', 'manager', 'payment-a', 25, 0)
+        $history->expects(self::once())->method('listRefunds')->with('tenant-a', 'payment-a', 25, 0)
             ->willReturn(['items' => [['id' => 'refund-a', 'reason' => 'Adjustment']], 'total' => 1]);
         $controller = new FinancialQueryController(new FinancialQueryService($history, new CapabilityPolicy(['manager' => ['payment.read']])));
         $response = $controller->handle(new HttpRequest('GET', '/api/v1/payments/payment-a/refunds'), new TenantContext('tenant-a', 'manager-a', 'manager'));
