@@ -72,6 +72,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - A framework-neutral business configuration HTTP controller for service and staff catalogs, business hours, staff schedules, and one-off schedule blocks.
 - A framework-neutral booking command HTTP controller for creation, status transitions, and rescheduling with required idempotency keys.
 - A framework-neutral visit HTTP controller for opening visits from checked-in appointments and recording visit lifecycle transitions.
+- A framework-neutral register-session HTTP controller for opening tills, recording movements, and closing sessions with counted cash.
 - Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
 - Booking lifecycle and explicit allowed status transitions.
 - Weekly working schedules using ISO weekdays and explicit IANA timezones.
@@ -166,6 +167,16 @@ Every booking command requires a valid `Idempotency-Key` header. The controller 
 
 Visit commands also require a valid `Idempotency-Key` header and trusted `TenantContext`. `VisitService` synchronizes the linked appointment status when service starts and when service is completed.
 
+`RegisterSessionController` exposes cashier drawer commands:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/register-sessions` | Open a register session with an opening float |
+| POST | `/api/v1/register-sessions/{sessionId}/movements` | Record a cash sale, refund, expense, paid-in/out, or adjustment |
+| POST | `/api/v1/register-sessions/{sessionId}/close` | Close a session using the counted cash balance |
+
+Register commands require a valid `Idempotency-Key` header and trusted `TenantContext`. The controller returns the expected balance and closeout variance; it does not process customer payments or provider transactions.
+
 ## Design boundaries
 
 This package intentionally has no database, framework, HTTP, payment-provider, messaging, or CRM dependencies. A host application must supply authentication, tenant scoping, authorization actor resolution, payment/CRM integrations, and the remaining persistence adapters. SQLite booking, register, visit, invoice, payment, refund, audit, idempotency, service-catalog, staff-directory, business-hours, staff-schedule, and one-off schedule-block adapters are included as a reference. Recurring holiday rules, breaks, and resource allocation remain host responsibilities.
@@ -195,7 +206,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No booking/visit search or list API, cashier or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, booking-command, and visit-command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
+- No booking/visit search or list API, payment/refund or reporting HTTP API, user interface, installer, or complete application. Framework-neutral authentication, business-configuration, booking, visit, and register-session command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
