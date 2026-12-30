@@ -60,6 +60,9 @@ final readonly class PaymentService
         ?string $registerSessionId = null,
     ): CapturedPayment {
         $this->authorize($tenantId, $actorId, $role, 'payment.capture');
+        if ($amountDue->isNegative() || $amountDue->isZero()) {
+            throw new InvalidArgumentException('Invoice amount due must be positive.');
+        }
         if ($amountDue->currency !== $amountPaid->currency) {
             throw new InvalidArgumentException('Payment and invoice currencies must match.');
         }
