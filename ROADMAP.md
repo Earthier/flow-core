@@ -6,6 +6,8 @@ Flow Core is an experimental domain library, not a complete business application
 
 - [x] Initial SQLite reference schema with tenant-scoped tables, staff-overlap trigger, one-open-register constraint, unique movement references, and append-only audit triggers.
 - [x] PDO transaction manager with nested savepoint support and focused tests committed (execution pending CI).
+- [x] Tenant-scoped SQLite booking repository with microsecond-precision persistence and conflict queries.
+- [x] SQLite audit writer and atomic idempotency store using the shared PDO transaction manager.
 
 - [x] Money and idempotency value objects.
 - [x] Service definitions and recurring working schedules.
