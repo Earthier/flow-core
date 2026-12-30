@@ -51,6 +51,7 @@ The reference migration can be applied with the included CLI command. Set `FLOW_
 PowerShell:
 
 ```powershell
+New-Item -ItemType Directory -Force .\var | Out-Null
 $env:FLOW_CORE_DB = ".\var\flow-core.sqlite"
 php .\bin\migrate.php
 ```
@@ -58,6 +59,7 @@ php .\bin\migrate.php
 Linux/macOS:
 
 ```bash
+mkdir -p ./var
 export FLOW_CORE_DB="./var/flow-core.sqlite"
 php bin/migrate.php
 ```
@@ -100,6 +102,10 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - An authorized visit application service for front-desk visit opening and lifecycle transitions.
 - Immutable visit invoices and a payment/refund application service that records externally confirmed outcomes, matches the persisted invoice, enforces database-level payment/refund bounds, and records cash drawer effects.
 
+
+## Register-session report API
+
+The read-only `GET /api/v1/reports/register-sessions?from=...&to=...&limit=25&offset=0` endpoint returns tenant-scoped cashier session history, opening float, expected and counted balances, closeout variance, and movement totals by type. Timestamps must be RFC 3339 values with explicit timezones; the range is normalized to UTC and capped at 31 days. Results retain each session's currency and do not combine different currencies. The endpoint requires `report.read` and uses bounded pagination (maximum 100 sessions per page).
 
 ## Daily financial report API
 
@@ -254,8 +260,8 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
 - Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
-- PHPUnit: **177 tests, 475 assertions passed** in the latest confirmed run.
-- CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
+- PHPUnit: **183 tests, 493 assertions passed** in the latest confirmed run.
+- CI syntax checks passed for PHP files under `src/`, `tests/`, `bin/`, and `examples/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
 - The earlier CLI examples passed local verification. The migration command is exercised against a temporary SQLite database in PHPUnit and verified to be repeat-safe.

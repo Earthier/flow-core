@@ -29,13 +29,16 @@ Requirements: PHP 8.2+, PDO, and the `pdo_sqlite` extension. The core domain lib
 Use the included migration command after creating the target directory:
 
 ```powershell
-$env:FLOW_CORE_DB = ".\\var\\flow-core.sqlite"
-php .\\bin\\migrate.php
+New-Item -ItemType Directory -Force .\var | Out-Null
+$env:FLOW_CORE_DB = ".\var\flow-core.sqlite"
+php .\bin\migrate.php
 ```
 
-Or use your deployment's migration runner to apply every `*.sql` file in filename order, recording each migration version so applied files are not run again.
+Or on Linux/macOS:
 
 ```sh
+mkdir -p ./var
+export FLOW_CORE_DB="./var/flow-core.sqlite"
 php bin/migrate.php
 ```
 
