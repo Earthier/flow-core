@@ -42,6 +42,8 @@ A check-then-insert sequence without a transaction, lock, or exclusion constrain
 
 Flow Core does not execute refunds or move money. A payment adapter must confirm provider outcomes and reconcile asynchronous webhooks before the host marks a refund complete.
 
+`RegisterSessionService` requires trusted tenant, actor, and role values from the host. The SQLite register repository, idempotency store, and audit writer must use the same PDO connection and shared `PdoTransactionManager` so command writes, idempotency results, and audit events commit or roll back together. The service returns the currently persisted aggregate after an idempotent retry; clients should treat the returned version as authoritative.
+
 ## Idempotency
 
 An `IdempotencyStore` implementation must be tenant-scoped and atomic. The same tenant/key/request hash should return the previously committed result. Reusing a key with a different request hash should return a conflict. Define expiration and retention rules, and do not silently discard an in-progress operation.
