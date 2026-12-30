@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace BridgeWork\FlowCore\Tests\Http;
+namespace BridgeWork\\FlowCore\\Tests\\Http;
 
-use BridgeWork\FlowCore\Application\RegisterSessionReportService;
-use BridgeWork\FlowCore\Authorization\CapabilityPolicy;
-use BridgeWork\FlowCore\Http\HttpRequest;
-use BridgeWork\FlowCore\Http\RegisterSessionReportController;
-use BridgeWork\FlowCore\Identity\TenantContext;
-use BridgeWork\FlowCore\Ports\RegisterSessionReportRepository;
-use PHPUnit\Framework\TestCase;
+use BridgeWork\\FlowCore\\Application\\RegisterSessionReportService;
+use BridgeWork\\FlowCore\\Authorization\\CapabilityPolicy;
+use BridgeWork\\FlowCore\\Http\\HttpRequest;
+use BridgeWork\\FlowCore\\Http\\RegisterSessionReportController;
+use BridgeWork\\FlowCore\\Identity\\TenantContext;
+use BridgeWork\\FlowCore\\Ports\\RegisterSessionReportRepository;
+use PHPUnit\\Framework\\TestCase;
 
 final class RegisterSessionReportControllerTest extends TestCase
 {
@@ -42,14 +42,16 @@ final class RegisterSessionReportControllerTest extends TestCase
         $reports = $this->createMock(RegisterSessionReportRepository::class);
         $reports->expects(self::never())->method('sessionSummary');
         $controller = new RegisterSessionReportController(new RegisterSessionReportService(
-            $reports, new CapabilityPolicy(['cashier' => ['payment.read']])
+            $reports, new CapabilityPolicy(['manager' => ['report.read']])
         ));
-        $context = new TenantContext('tenant-a', 'cashier-a', 'cashier');
+        $deniedContext = new TenantContext('tenant-a', 'cashier-a', 'cashier');
         self::assertSame(403, $controller->handle(
-            new HttpRequest('GET', '/api/v1/reports/register-sessions?from=2026-12-30T00:00:00Z&to=2026-12-31T00:00:00Z'), $context
+            new HttpRequest('GET', '/api/v1/reports/register-sessions?from=2026-12-30T00:00:00Z&to=2026-12-31T00:00:00Z'), $deniedContext
         )->status);
+
+        $authorizedContext = new TenantContext('tenant-a', 'manager-a', 'manager');
         self::assertSame(422, $controller->handle(
-            new HttpRequest('GET', '/api/v1/reports/register-sessions?from=2026-12-30T00:00:00Z&to=2026-12-31T00:00:00Z&limit=101'), $context
+            new HttpRequest('GET', '/api/v1/reports/register-sessions?from=2026-12-30T00:00:00Z&to=2026-12-31T00:00:00Z&limit=101'), $authorizedContext
         )->status);
     }
 }
