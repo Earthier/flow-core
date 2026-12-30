@@ -6,6 +6,9 @@ The project is currently experimental; versions and compatibility guarantees may
 
 ## Unreleased
 
+- Added a tenant-scoped daily financial summary endpoint with separate payment-method and refund aggregates by currency, UTC date boundaries, and a dedicated `report.read` capability.
+- Added SQLite daily financial reporting queries and authorization, tenant-isolation, date-boundary, and empty-result tests.
+
 - Added tenant-scoped service catalog and staff directory repository ports with SQLite reference implementations.
 - Added persisted tenant business hours and staff weekly schedules, including timezone and recurring-window round trips.
 - Added a SQLite booking schedule policy that checks business hours, active staff membership, and staff working windows.

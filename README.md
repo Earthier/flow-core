@@ -76,6 +76,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Tenant-scoped read-only booking and visit lookup endpoints with separate `booking.read` and `visit.read` capabilities.
 - A framework-neutral register-session HTTP controller for opening tills, recording movements, and closing sessions with counted cash.
 - A framework-neutral payment HTTP controller for recording externally confirmed captures and refunds against finalized visit invoices.
+- A tenant-scoped daily financial reporting API with separate payment/refund totals by currency and a dedicated report-read capability.
 - Booking creation validates the current tenant service is active and that the request duration and quote currency still match its current definition.
 - Booking lifecycle and explicit allowed status transitions.
 - Weekly working schedules using ISO weekdays and explicit IANA timezones.
@@ -215,6 +216,14 @@ Register commands require a valid `Idempotency-Key` header and trusted `TenantCo
 
 Payment commands require a valid `Idempotency-Key` header and trusted `TenantContext`. The controller obtains the amount due from the tenant's finalized invoice repository rather than trusting a client-supplied balance. The host must complete and confirm any external provider operation before invoking these endpoints. Flow Core does not accept card numbers, CVVs, provider secrets, or raw payment credentials.
 
+`DailyFinancialReportController` exposes a bounded daily financial summary:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/reports/daily-financial-summary?date=2026-12-30` | Summarize captured payments, refunds, and net collected amounts for one UTC calendar day |
+
+The endpoint requires the separate `report.read` capability and a trusted `TenantContext`. Payment totals are grouped by currency and payment method; refund totals are grouped by currency. Net collected amounts are calculated independently per currency, so unlike currencies are never added together. The UTC day uses an inclusive start and exclusive next-day boundary. The SQLite adapter scopes both payment and refund aggregates to the active tenant.
+
 `FinancialQueryController` exposes read-only invoice and settlement history:
 
 | Method | Endpoint | Purpose |
@@ -254,7 +263,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 ## Important limitations
 
-- No advanced booking/visit search (date, customer, or staff filters), payment reconciliation or reporting HTTP API, user interface, installer, or complete application. Read-only invoice, payment, and refund history endpoints are included. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
+- No advanced booking/visit search (date, customer, or staff filters), payment-provider reconciliation, cashier shift reporting, user interface, installer, or complete application. A daily payment/refund financial summary API is included. Read-only invoice, payment, and refund history endpoints are included. Framework-neutral authentication, business-configuration, booking, visit, visit-invoice, register-session, and payment command controllers are included. Ordered SQLite migrations and a PDO transaction manager are included.
 - No customer PII model, recurring holiday calendar, break manager, or general business HTTP API. Tenant-scoped staff records, recurring schedules, one-off business closures, and staff time-off blocks are included.
 - `BookingService` coordinates authorization, idempotency, staff-conflict checks, persistence, and audit writes. The host must provide the required schedule policy and configure the booking, idempotency, and audit adapters on one transaction-capable connection.
 - No payment gateway or card processing. `PaymentService` records confirmed payment/refund outcomes only; the host must integrate the provider and persist a finalized visit invoice before capture. The SQLite reference schema guards cumulative captures against that invoice.
