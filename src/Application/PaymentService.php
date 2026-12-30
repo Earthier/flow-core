@@ -238,7 +238,7 @@ final readonly class PaymentService
                     'payment_id' => $paymentId,
                     'amount_minor' => $amount->minor,
                     'currency' => $amount->currency,
-                ]);
+                ], 'refund');
 
                 return ['refund_id' => $saved->id, 'payment_id' => $paymentId];
             }
@@ -266,13 +266,14 @@ final readonly class PaymentService
         string $subjectId,
         DateTimeImmutable $occurredAt,
         array $metadata,
+        string $subjectType = 'payment',
     ): void {
         $this->audit->append(new AuditEvent(
             hash('sha256', $tenantId . ':' . $key->value . ':' . $eventType),
             $tenantId,
             $actorId,
             $eventType,
-            'payment',
+            $subjectType,
             $subjectId,
             $occurredAt,
             $metadata
