@@ -29,40 +29,57 @@ try {
         )'
     );
 
-    $version = '001_initial_schema';
+    $migrationDirectory = dirname(__DIR__) . '/adapters/sqlite/migrations';
+    $migrationPaths = glob($migrationDirectory . '/*.sql') ?: [];
+    sort($migrationPaths, SORT_STRING);
+
+    if ($migrationPaths === []) {
+        throw new RuntimeException('No SQLite migration files were found.');
+    }
+
     $check = $database->prepare('SELECT 1 FROM flow_core_migrations WHERE version = :version');
-    $check->execute(['version' => $version]);
-    if ($check->fetchColumn() !== false) {
-        fwrite(STDOUT, "Flow Core schema is already up to date.\n");
-        exit(0);
-    }
+    $record = $database->prepare(
+        'INSERT INTO flow_core_migrations (version, applied_at)
+         VALUES (:version, :applied_at)'
+    );
+    $appliedCount = 0;
 
-    $migrationPath = dirname(__DIR__) . '/adapters/sqlite/migrations/' . $version . '.sql';
-    $migration = file_get_contents($migrationPath);
-    if ($migration === false) {
-        throw new RuntimeException('Could not read the initial SQLite migration.');
-    }
-
-    $database->beginTransaction();
-    try {
-        $database->exec($migration);
-        $record = $database->prepare(
-            'INSERT INTO flow_core_migrations (version, applied_at)
-             VALUES (:version, :applied_at)'
-        );
-        $record->execute([
-            'version' => $version,
-            'applied_at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-        ]);
-        $database->commit();
-    } catch (Throwable $exception) {
-        if ($database->inTransaction()) {
-            $database->rollBack();
+    foreach ($migrationPaths as $migrationPath) {
+        $version = basename($migrationPath, '.sql');
+        $check->execute(['version' => $version]);
+        if ($check->fetchColumn() !== false) {
+            continue;
         }
-        throw $exception;
+
+        $migration = file_get_contents($migrationPath);
+        if ($migration === false) {
+            throw new RuntimeException("Could not read SQLite migration: {$version}.");
+        }
+
+        $database->beginTransaction();
+        try {
+            $database->exec($migration);
+            $record->execute([
+                'version' => $version,
+                'applied_at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+            ]);
+            $database->commit();
+        } catch (Throwable $exception) {
+            if ($database->inTransaction()) {
+                $database->rollBack();
+            }
+            throw $exception;
+        }
+
+        ++$appliedCount;
+        fwrite(STDOUT, "Applied Flow Core migration: {$version}\n");
     }
 
-    fwrite(STDOUT, "Applied Flow Core migration: {$version}\n");
+    if ($appliedCount === 0) {
+        fwrite(STDOUT, "Flow Core schema is already up to date.\n");
+    } else {
+        fwrite(STDOUT, "Applied {$appliedCount} Flow Core migration(s).\n");
+    }
 } catch (Throwable $exception) {
     fwrite(STDERR, 'Flow Core migration failed: ' . $exception->getMessage() . "\n");
     exit(1);
