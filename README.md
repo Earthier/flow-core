@@ -79,7 +79,7 @@ The migration runner is repeat-safe and records the applied migration. Create th
 - Refund value object with remaining-captured-balance validation.
 - Configurable role/capability policy with deny-by-default behavior.
 - Credential authentication using PHP password verification, random opaque session tokens stored only as SHA-256 hashes, bounded session lifetime, revocation, and tenant-membership-backed context resolution.
-- Framework-neutral authentication HTTP controller for login, tenant-context resolution, and logout, with a required host-supplied login rate limiter.
+- Framework-neutral authentication HTTP controller for login, tenant-context resolution, and logout, with a host-supplied login rate limiter; a SQLite reference limiter is included.
 - Tenant-scoped repository, transaction, idempotency, and audit-writer interfaces.
 - An authorized register-session application service for open, movement, and close commands with idempotency and audit events.
 - An authorized booking application service for create, status transition, and reschedule commands with idempotency and audit events.
@@ -146,7 +146,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
 - Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
-- PHPUnit: **125 tests, 273 assertions passed** in the latest confirmed run.
+- PHPUnit: **131 tests, 289 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
