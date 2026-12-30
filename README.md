@@ -176,7 +176,7 @@ A first persistence slice is available under [`adapters/sqlite/`](adapters/sqlit
 
 - GitHub Actions passed on PHP 8.2, 8.3, and 8.4.
 - Authentication integration coverage includes credential verification, disabled users, tenant membership checks, token expiry/revocation, and password-hash rotation.
-- PHPUnit: **144 tests, 345 assertions passed** in the latest confirmed run.
+- PHPUnit: **148 tests, 368 assertions passed** in the latest confirmed run.
 - CI syntax checks passed for PHP files under `src/`, `tests/`, and `bin/`.
 - The initial clean-room package export was scanned for client brand references, private keys, credential assignments, private-network endpoints, and deployment-specific domains. Later additions are community-authored and must remain subject to review.
 - Composer metadata and the GitHub Actions workflow were validated.
