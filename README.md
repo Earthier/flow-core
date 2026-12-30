@@ -10,6 +10,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the current development history. Community 
 
 - PHP 8.2+
 - Composer 2
+- PDO SQLite for the SQLite reference adapter and migration command
 
 ## Download and install for development
 
