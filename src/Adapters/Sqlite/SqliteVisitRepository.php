@@ -6,7 +6,6 @@ namespace BridgeWork\FlowCore\Adapters\Sqlite;
 
 use BridgeWork\FlowCore\Ports\ConcurrencyException;
 use BridgeWork\FlowCore\Ports\VisitRepository;
-use BridgeWork\FlowCore\Shared\Money;
 use BridgeWork\FlowCore\Visit\Visit;
 use BridgeWork\FlowCore\Visit\VisitStatus;
 use DateTimeImmutable;
