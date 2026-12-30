@@ -20,7 +20,11 @@ final readonly class CashRegisterSession
         public Money $openingFloat,
         public array $movements,
         public ?CashRegisterCloseout $closeout,
+        public int $version,
     ) {
+        if ($version < 1) {
+            throw new InvalidArgumentException('Register session version must be positive.');
+        }
     }
 
     public static function open(
@@ -37,7 +41,50 @@ final readonly class CashRegisterSession
             throw new InvalidArgumentException('Opening float cannot be negative.');
         }
 
-        return new self($id, trim($registerId), trim($openedBy), $openedAt, $openingFloat, [], null);
+        return new self($id, trim($registerId), trim($openedBy), $openedAt, $openingFloat, [], null, 1);
+    }
+
+    /** @param list<CashRegisterMovement> $movements */
+    public static function reconstitute(
+        string $id,
+        string $registerId,
+        string $openedBy,
+        DateTimeImmutable $openedAt,
+        Money $openingFloat,
+        array $movements,
+        ?CashRegisterCloseout $closeout,
+        int $version,
+    ): self {
+        if (trim($id) === '' || trim($registerId) === '' || trim($openedBy) === '') {
+            throw new InvalidArgumentException('Persisted register identifiers cannot be blank.');
+        }
+        foreach ($movements as $movement) {
+            if (!$movement instanceof CashRegisterMovement) {
+                throw new InvalidArgumentException('Persisted movements must be cash-register movements.');
+            }
+            if ($movement->amount->currency !== $openingFloat->currency) {
+                throw new InvalidArgumentException('Persisted movement currency must match register currency.');
+            }
+        }
+
+        $session = new self($id, $registerId, $openedBy, $openedAt, $openingFloat, array_values($movements), $closeout, $version);
+        $session->calculateExpectedBalance($session->movements);
+
+        return $session;
+    }
+
+    public function withVersion(int $version): self
+    {
+        return self::reconstitute(
+            $this->id,
+            $this->registerId,
+            $this->openedBy,
+            $this->openedAt,
+            $this->openingFloat,
+            $this->movements,
+            $this->closeout,
+            $version
+        );
     }
 
     public function isOpen(): bool
@@ -61,11 +108,9 @@ final readonly class CashRegisterSession
 
         $movements = $this->movements;
         $movements[] = $movement;
-
-        // Validate the new balance now so overflow is caught at the point of recording.
         $this->calculateExpectedBalance($movements);
 
-        return new self($this->id, $this->registerId, $this->openedBy, $this->openedAt, $this->openingFloat, $movements, null);
+        return new self($this->id, $this->registerId, $this->openedBy, $this->openedAt, $this->openingFloat, $movements, null, $this->version);
     }
 
     public function expectedBalance(): Money
@@ -82,18 +127,13 @@ final readonly class CashRegisterSession
             throw new DomainException('Register session is already closed.');
         }
         if ($countedBalance->currency !== $this->openingFloat->currency) {
-            throw new InvalidArgumentException('Counted balance currency must match the register currency.');
+            throw new InvalidArgumentException('Counted balance currency must match register currency.');
         }
         if ($closedAt < $this->openedAt) {
             throw new InvalidArgumentException('Register cannot close before it was opened.');
         }
 
-        $closeout = new CashRegisterCloseout(
-            $this->expectedBalance(),
-            $countedBalance,
-            $closedAt,
-            $closedBy,
-        );
+        $closeout = new CashRegisterCloseout($this->expectedBalance(), $countedBalance, $closedAt, $closedBy);
 
         return new self(
             $this->id,
@@ -103,6 +143,7 @@ final readonly class CashRegisterSession
             $this->openingFloat,
             $this->movements,
             $closeout,
+            $this->version
         );
     }
 
