@@ -8,6 +8,7 @@ This directory contains an initial SQLite schema for community adapters.
 - Database-level prevention of overlapping active appointments for an assigned staff member.
 - One open register session per tenant/register.
 - Unique movement references per tenant/session.
+- Movement inserts require an open register session and matching currency; movement rows are immutable.
 - Append-only audit rows through SQLite triggers.
 - UTC Unix-second timestamps and integer currency minor units.
 
