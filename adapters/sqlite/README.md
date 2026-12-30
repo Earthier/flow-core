@@ -5,7 +5,7 @@ This directory contains an initial SQLite schema for community adapters.
 ## Scope
 
 - Tenant-scoped appointment, visit, immutable visit-invoice, captured-payment, refund, register-session, movement, idempotency, and audit tables.
-- Tenant-scoped SQLite repositories for bookings, visits, and register sessions, with microsecond-precision timestamp handling and optimistic version checks.
+- Tenant-scoped SQLite repositories for bookings, visits, invoices, and register sessions, with microsecond-precision timestamp handling and optimistic version checks where applicable.
 - Database-level prevention of overlapping active appointments for an assigned staff member.
 - One open register session per tenant/register.
 - Unique movement references per tenant/session.
@@ -27,7 +27,7 @@ $env:FLOW_CORE_DB = ".\\var\\flow-core.sqlite"
 php .\\bin\\migrate.php
 ```
 
-Or use your deployment's migration runner to apply `001_initial_schema.sql`.
+Or use your deployment's migration runner to apply every `*.sql` file in filename order, recording each migration version so applied files are not run again.
 
 ```sh
 sqlite3 flow-core.sqlite < adapters/sqlite/migrations/001_initial_schema.sql
