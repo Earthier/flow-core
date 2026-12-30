@@ -13,6 +13,7 @@ Flow Core is an experimental domain library, not a complete business application
 - [x] Register application commands for open, movement, and close, with capability checks, idempotency, and audit writes.
 - [x] Booking application commands for create, status transition, and reschedule, with capability checks, idempotency, audit writes, optimistic version checks, and a required host schedule-policy port.
 - [x] Tenant-scoped SQLite visit repository with lifecycle timestamps and optimistic locking.
+- [x] Repeat-safe SQLite migration CLI with applied-version tracking.
 - [x] Visit application commands for opening from checked-in appointments and transitioning visit states, with authorization, idempotency, and audit events.
 
 - [x] Money and idempotency value objects.
