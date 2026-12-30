@@ -159,11 +159,11 @@ final class SqliteSchemaTest extends TestCase
         string $tenantId = 'tenant-a',
     ): void {
         $statement = $this->database->prepare(
-            'INSERT INTO appointments
+            "INSERT INTO appointments
              (tenant_id, id, customer_id, service_id, staff_id, starts_at, ends_at,
               price_minor, currency, status, created_at, updated_at)
              VALUES (:tenant, :id, :customer, :service, :staff, :starts, :ends,
-                     1000, "USD", :status, 1, 1)'
+                     1000, 'USD', :status, 1, 1)"
         );
         $statement->execute([
             'tenant' => $tenantId,
